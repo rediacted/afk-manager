@@ -30,6 +30,7 @@ jobs:
         with:
           enablement: true
       - name: Download latest AFK-enabled HighSix 26.2 build
+        id: client
         run: |
           python3 - <<'PY'
           import json
@@ -53,10 +54,10 @@ jobs:
                       candidates.append((release.get("created_at", ""), release, asset))
 
           if not candidates:
-              raise SystemExit(
-                  "No HighSix test build found yet. The AFK-enabled client build must finish in "
-                  "rediacted/eagler-modloader-26.2 before Pages can publish it."
-              )
+              print("HighSix AFK-enabled build is not published yet; leaving the current Pages site unchanged.")
+              with open(__import__("os").environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                  output.write("available=false\n")
+              raise SystemExit(0)
 
           _, release, asset = max(candidates, key=lambda item: item[0])
           download = urllib.request.Request(asset["browser_download_url"], headers={
@@ -72,12 +73,16 @@ jobs:
           target = pathlib.Path("game/highsix-client-26.2.html")
           target.parent.mkdir(parents=True, exist_ok=True)
           target.write_bytes(data)
+          with open(__import__("os").environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("available=true\n")
           print("Downloaded", asset["name"], "from", release["tag_name"], "-", len(data), "bytes")
           PY
       - name: Upload site
+        if: steps.client.outputs.available == 'true'
         uses: actions/upload-pages-artifact@v4
         with:
           path: "."
       - name: Deploy
+        if: steps.client.outputs.available == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
