@@ -16,9 +16,9 @@ A free, open-source browser dashboard for manually starting and stopping an AFK 
 
 ## Important limitations
 
-1. GitHub Pages is static hosting. The game runs in the visitor's browser, so the browser, device and page must remain open. Closing the page or sleeping the device ends the session.
-2. The game must be served from the **same origin** as the manager for the bridge to control it or relay chat. A cross-origin iframe cannot be inspected or controlled because of browser security rules.
-3. No Minecraft/Eaglercraft client files are included. Add a client build that you are authorized to host at `game/index.html`.
+1. GitHub Pages is static hosting. The game runs in the visitor's browser, so the game tab and device must remain awake. Closing the game tab or sleeping the device ends the session. AFK Manager does not keep running after the game is closed.
+2. The configured game URL is cross-origin. It may display in an iframe if the game host permits embedding, but browser security prevents this dashboard from controlling it or reading chat. Same-origin hosting or cooperation from the game page is required.
+3. No Minecraft/Eaglercraft client files are included; the dashboard points to the configured external 26.2 client.
 4. The game chat is visible in the game itself. For a separate text feed, have the client emit the event shown below when it receives a chat line.
 5. Java Edition support is not included in this browser-only preview. A Java session runner would require separate always-on hosting and its own account/authentication design.
 6. Only use AFK automation on servers where it is permitted. This project does not bypass authentication, anti-cheat, bans or server rules.
