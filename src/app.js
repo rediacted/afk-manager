@@ -1,4 +1,4 @@
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js?v=0.1.3";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js?v=0.1.4";
 
 const $ = (id) => document.getElementById(id);
 const frame = $("gameFrame");
@@ -79,42 +79,51 @@ function connectGame() {
 function handleFrameLoad() {
   if (!loadingGame) return;
   loadingGame = false;
-  connected = true;
-  $("reloadGameButton").disabled = false;
+  connected = false;
+  bridgeReady = false;
+  $("reloadGameButton").disabled = true;
   $("emptyState").classList.add("hidden");
+
   let url;
   try { url = new URL(frame.src); } catch { url = null; }
   if (!url || url.origin !== window.location.origin) {
     setBridgeStatus("Cross-site: control blocked", "error");
     $("viewStatus").textContent = "View only · cross-site";
-    addChatLine("This client is on another origin. Same-origin hosting is required for controls and separate chat.");
+    addChatLine("AFK control requires the integrated same-site HighSix client. The original external client is view-only.");
     updateSession(false);
     return;
   }
+
   try {
-    const doc = frame.contentDocument;
-    if (!doc) throw new Error("The browser denied same-origin access.");
-    let script = doc.getElementById("afk-manager-bridge");
-    if (!script) {
-      script = doc.createElement("script");
-      script.id = "afk-manager-bridge";
-      script.src = new URL("./src/afk-bridge.js", window.location.href).href;
-      script.async = true;
-      doc.head.appendChild(script);
+    const gameWindow = frame.contentWindow;
+    if (!gameWindow || gameWindow.__AFK_MANAGER_CLIENT__ !== true) {
+      setBridgeStatus("AFK-enabled client not found", "error");
+      $("viewStatus").textContent = "Client build unavailable";
+      addChatLine("The AFK-enabled HighSix 26.2 build has not been deployed into this site yet. Check the HighSix build workflow, then reload this page.");
+      updateSession(false);
+      return;
     }
-    $("viewStatus").textContent = doc.querySelector("canvas") ? "Live · interactive" : "Client loaded";
-    setBridgeStatus("Waiting for bridge…");
+
+    connected = true;
+    $("reloadGameButton").disabled = false;
+    const doc = frame.contentDocument;
+    $("viewStatus").textContent = doc && doc.querySelector("canvas") ? "Live · interactive" : "Client loaded";
+    setBridgeStatus("Waiting for AFK bridge…");
+    gameWindow.postMessage({ type: "AFK_MANAGER_PING" }, window.location.origin);
+
     bridgeTimeout = setTimeout(() => {
       if (!bridgeReady) {
-        setBridgeStatus("Bridge not detected", "error");
-        addChatLine("The bridge could not be detected. Check the client Content Security Policy or add src/afk-bridge.js to the client page directly.");
+        setBridgeStatus("Bridge did not respond", "error");
+        addChatLine("The HighSix AFK bridge did not respond. Reload the game client and try again.");
       }
     }, 8000);
   } catch (error) {
+    connected = false;
     setBridgeStatus("Same-origin access failed", "error");
     $("viewStatus").textContent = "View unavailable";
     addChatLine(error.message);
   }
+
   updateSession(false);
 }
 frame.addEventListener("load", handleFrameLoad);
@@ -141,15 +150,9 @@ window.addEventListener("message", (event) => {
 
 $("openGameButton").addEventListener("click", connectGame);
 $("openNewTabButton").addEventListener("click", () => {
-  const raw = $("clientUrlInput").value.trim();
-  if (!raw) return addChatLine("Enter a client URL first.");
-  let url;
-  try { url = new URL(raw, window.location.href); }
-  catch { return addChatLine("That client URL is not valid."); }
-  if (!["https:", "http:"].includes(url.protocol)) return addChatLine("Only HTTP(S) URLs are supported.");
-  const opened = window.open(url.href, "_blank", "noopener,noreferrer");
-  if (!opened) addChatLine("The browser blocked the new tab. Allow pop-ups for this site and try again.");
-  else addChatLine("Opened Eaglercraft in a separate tab. This dashboard cannot control or read chat from that cross-site tab.");
+  const originalUrl = "https://eaglercraft-26-2-u1-cdn.u2471966200.workers.dev/eaglercraft-26.2-u1.html?v=u1";
+  window.open(originalUrl, "_blank", "noopener,noreferrer");
+  addChatLine("Opened the original external Eaglercraft client. It is view-only; use the integrated HighSix client for AFK controls.");
 });
 $("reloadGameButton").addEventListener("click", () => {
   if (!connected) return;
