@@ -1,4 +1,4 @@
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js?v=0.1.1";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js?v=0.1.2";
 
 const $ = (id) => document.getElementById(id);
 const frame = $("gameFrame");
@@ -177,7 +177,7 @@ $("authForm").addEventListener("submit", async (event) => {
   setAuthMessage(authMode === "signup" ? "Creating account…" : "Signing in…");
   try {
     if (authMode === "signup") {
-      const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.href.split("#")[0] } });
+      const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: "https://rediacted.github.io/afk-manager/" } });
       if (error) throw error;
       if (data.session) showDashboard(data.user);
       else setAuthMessage("Account created. Check your email to confirm it, then sign in.", "success");
