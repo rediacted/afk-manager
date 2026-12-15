@@ -4,6 +4,8 @@ on:
   push:
     branches: ["main"]
   workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
 
 permissions:
   contents: read
@@ -27,6 +29,51 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Download latest AFK-enabled HighSix 26.2 build
+        run: |
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import urllib.request
+
+          api = "https://api.github.com/repos/rediacted/eagler-modloader-26.2/releases?per_page=30"
+          req = urllib.request.Request(api, headers={
+              "Accept": "application/vnd.github+json",
+              "User-Agent": "AFK-Manager-Pages"
+          })
+          with urllib.request.urlopen(req, timeout=30) as response:
+              releases = json.load(response)
+
+          candidates = []
+          for release in releases:
+              if release.get("draft") or not release.get("prerelease"):
+                  continue
+              for asset in release.get("assets", []):
+                  if asset.get("name") == "highsix-client-26.2.html":
+                      candidates.append((release.get("created_at", ""), release, asset))
+
+          if not candidates:
+              raise SystemExit(
+                  "No HighSix test build found yet. The AFK-enabled client build must finish in "
+                  "rediacted/eagler-modloader-26.2 before Pages can publish it."
+              )
+
+          _, release, asset = max(candidates, key=lambda item: item[0])
+          download = urllib.request.Request(asset["browser_download_url"], headers={
+              "User-Agent": "AFK-Manager-Pages",
+              "Accept": "application/octet-stream"
+          })
+          with urllib.request.urlopen(download, timeout=180) as response:
+              data = response.read()
+
+          if len(data) < 100000:
+              raise SystemExit("Downloaded HighSix HTML is unexpectedly small; refusing to publish it.")
+
+          target = pathlib.Path("game/highsix-client-26.2.html")
+          target.parent.mkdir(parents=True, exist_ok=True)
+          target.write_bytes(data)
+          print("Downloaded", asset["name"], "from", release["tag_name"], "-", len(data), "bytes")
+          PY
       - name: Upload site
         uses: actions/upload-pages-artifact@v4
         with:
