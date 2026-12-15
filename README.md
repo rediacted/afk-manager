@@ -1,13 +1,13 @@
 # AFK Manager
 
-A free, open-source browser dashboard for manually starting and stopping an AFK helper in a compatible Eaglercraft 26.2 browser client.
+A free, open-source browser dashboard that launches the configured Eaglercraft 26.2 browser client and provides a session control panel.
 
 > **v0.1.0 is an early preview.** The dashboard, account UI, same-origin game frame and AFK bridge are included. You must add a client build you are authorized to host and configure Supabase before accounts work. A separate chat feed requires a small hook in the client source.
 
 ## Features
 
 - Email/password sign-up and sign-in through Supabase Auth.
-- Eaglercraft 26.2 launch area using a same-origin iframe.
+- Eaglercraft 26.2 launch area using the requested external client URL, with an open-in-new-tab fallback.
 - User-controlled Start AFK and Stop controls.
 - Interactive live game view.
 - Optional separate chat feed using the documented bridge event.
@@ -38,15 +38,15 @@ Never put a Supabase `service_role` key or any secret key in this browser projec
 
 In **Authentication → URL Configuration**, set the Site URL to your deployed GitHub Pages URL and add that URL as an allowed Redirect URL. Depending on your Supabase settings, new users may need to confirm their email before signing in.
 
-### 2. Add your Eaglercraft 26.2 client
+### 2. Launch Eaglercraft 26.2
 
-Place a client build you are authorized to host at:
+The launcher defaults to:
 
-```
-game/index.html
-```
+`https://eaglercraft-26-2-u1-cdn.u2471966200.workers.dev/eaglercraft-26.2-u1.html?v=u1`
 
-The manager loads `./game/index.html` by default. When it loads a same-origin client, it attempts to add `src/afk-bridge.js` to that page. A restrictive Content Security Policy may block this; in that case, add the bridge script directly to the client page before the game code starts.
+Use **Open Eaglercraft 26.2 here** to try the embedded view. If the host blocks embedding, use **Open in new tab**.
+
+Because this client is on a different origin from GitHub Pages, browser security prevents AFK Manager from controlling its keyboard/game internals or reading its chat. The dashboard disables AFK controls until it detects a compatible same-origin bridge. To enable those features, the game must be served from the same origin with `src/afk-bridge.js` included, or the game page must implement a secure messaging bridge.
 
 ### 3. Deploy with GitHub Pages
 
@@ -56,7 +56,7 @@ In the repository settings, open **Pages** and select **GitHub Actions** as the 
 
 1. Open the deployed Pages URL.
 2. Create an account or sign in.
-3. Open the same-origin Eaglercraft client and connect to your server.
+3. Open the configured Eaglercraft 26.2 client and connect to your server. The external client works as a launcher/view only; AFK controls need a compatible bridge.
 4. Press **Start AFK** only where the server permits it.
 5. Press **Stop** to end the helper.
 
