@@ -45,9 +45,9 @@
       <div class="dashboard-grid">
         <section class="panel setup-panel">
           <div class="panel-heading"><div><p class="eyebrow">01 / SETUP</p><h2>Game connection</h2></div><span class="step-number">01</span></div>
-          <label>Same-site Eaglercraft client URL<input id="clientUrlInput" type="text" value="./game/index.html" spellcheck="false"></label>
-          <p class="hint">For control and chat relay, the client must be hosted on this same site and include the AFK bridge. Cross-site browser security blocks control.</p>
-          <div class="button-row"><button id="openGameButton" class="primary-button" type="button">Open Eaglercraft 26.2</button><button id="reloadGameButton" class="ghost-button" type="button" disabled>Reload</button></div>
+          <label>Same-site Eaglercraft client URL<input id="clientUrlInput" type="text" value="https://eaglercraft-26-2-u1-cdn.u2471966200.workers.dev/eaglercraft-26.2-u1.html?v=u1" spellcheck="false"></label>
+          <p class="hint">The default client is hosted on another domain. Try the embedded view; if it does not load, use Open in new tab. Cross-domain browser security blocks AFK controls and separate chat unless the game cooperates.</p>
+          <div class="button-row"><button id="openGameButton" class="primary-button" type="button">Open Eaglercraft 26.2 here</button><button id="openNewTabButton" class="ghost-button" type="button">Open in new tab</button><button id="reloadGameButton" class="ghost-button" type="button" disabled>Reload</button></div>
           <div class="connection-line"><span class="label-muted">BRIDGE</span><span id="bridgeStatus" class="state-wait">Waiting for game…</span></div>
         </section>
         <section class="panel afk-panel">
@@ -71,6 +71,6 @@
     </section>
     <footer class="auth-footer">Open source · Use only on servers where AFK automation is allowed.</footer>
   </main>
-  <script type="module" src="./src/app.js?v=0.1.2"></script>
+  <script type="module" src="./src/app.js?v=0.1.3"></script>
 </body>
 </html>
