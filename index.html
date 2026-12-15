@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1322">
+  <meta name="description" content="AFK Manager — control your Eaglercraft browser session.">
+  <title>AFK Manager</title>
+  <link rel="stylesheet" href="./src/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./"><span class="brand-mark">A</span><span>AFK <b>MANAGER</b></span></a>
+      <div class="topbar-right"><span class="status-pill"><i class="dot"></i><span id="topStatus">Not connected</span></span><span class="version">v0.1.0</span></div>
+    </header>
+
+    <section id="authScreen" class="auth-layout">
+      <div class="auth-copy">
+        <p class="eyebrow">YOUR SESSION. YOUR CONTROL.</p>
+        <h1>Stay connected<br><span>on your terms.</span></h1>
+        <p class="muted lead">A control room for an Eaglercraft browser session. Open your own 26.2 client, view the game, and start or stop the helper yourself.</p>
+        <div class="feature-row"><span>LIVE GAME VIEW</span><span>MANUAL START / STOP</span><span>PUBLIC SOURCE</span></div>
+      </div>
+      <section class="panel auth-panel">
+        <div class="panel-heading"><div><p class="eyebrow">ACCOUNT</p><h2 id="authTitle">Welcome back</h2></div><span class="shield-icon">◈</span></div>
+        <p id="authDescription" class="muted">Sign in to open your AFK Manager dashboard.</p>
+        <form id="authForm" class="stack">
+          <label>Email address<input id="emailInput" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+          <label>Password<input id="passwordInput" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></label>
+          <button id="authSubmit" class="primary-button" type="submit">Sign in</button>
+        </form>
+        <button id="authModeToggle" class="text-button" type="button">New here? Create an account</button>
+        <p id="authMessage" class="message" role="status" aria-live="polite"></p>
+        <p class="tiny muted">AFK Manager never asks for your Microsoft or Minecraft password.</p>
+      </section>
+    </section>
+
+    <section id="dashboard" class="dashboard hidden">
+      <div class="dashboard-heading">
+        <div><p class="eyebrow">CONTROL ROOM</p><h1>AFK <span>Manager</span></h1><p class="muted" id="welcomeText">Your browser session is controlled from here.</p></div>
+        <div class="account-area"><span id="accountEmail" class="account-email"></span><button id="signOutButton" class="ghost-button" type="button">Sign out</button></div>
+      </div>
+      <div class="dashboard-grid">
+        <section class="panel setup-panel">
+          <div class="panel-heading"><div><p class="eyebrow">01 / SETUP</p><h2>Game connection</h2></div><span class="step-number">01</span></div>
+          <label>Same-site Eaglercraft client URL<input id="clientUrlInput" type="text" value="./game/index.html" spellcheck="false"></label>
+          <p class="hint">For control and chat relay, the client must be hosted on this same site and include the AFK bridge. Cross-site browser security blocks control.</p>
+          <div class="button-row"><button id="openGameButton" class="primary-button" type="button">Open Eaglercraft 26.2</button><button id="reloadGameButton" class="ghost-button" type="button" disabled>Reload</button></div>
+          <div class="connection-line"><span class="label-muted">BRIDGE</span><span id="bridgeStatus" class="state-wait">Waiting for game…</span></div>
+        </section>
+        <section class="panel afk-panel">
+          <div class="panel-heading"><div><p class="eyebrow">02 / SESSION</p><h2>AFK controller</h2></div><span class="step-number">02</span></div>
+          <div class="session-state"><span class="large-dot" id="sessionDot"></span><div><strong id="sessionState">Stopped</strong><span id="sessionDetail" class="muted">Connect a compatible client first.</span></div></div>
+          <div class="button-row control-buttons"><button id="startButton" class="start-button" type="button" disabled>▶ Start AFK</button><button id="stopButton" class="stop-button" type="button" disabled>■ Stop</button></div>
+          <p class="hint">The helper runs only while this page and game remain open. It sends short paired movement inputs. Use this only where permitted by the server.</p>
+        </section>
+      </div>
+      <section class="panel live-panel">
+        <div class="panel-heading live-heading"><div><p class="eyebrow">03 / LIVE VIEW</p><h2>Game monitor</h2></div><div class="live-actions"><span id="viewStatus" class="state-wait">No game</span><button id="fullscreenButton" class="ghost-button" type="button">Fullscreen</button></div></div>
+        <div class="monitor-grid">
+          <div class="game-stage" id="gameStage">
+            <div id="emptyState" class="empty-state"><div class="empty-icon">▣</div><strong>Your game will appear here</strong><span>Open a same-site Eaglercraft 26.2 client to begin.</span></div>
+            <iframe id="gameFrame" title="Eaglercraft 26.2 game" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen></iframe>
+          </div>
+          <aside class="chat-panel"><div class="chat-title"><span>CHAT / EVENTS</span><span class="chat-live"><i class="dot"></i> LIVE</span></div><div id="chatLog" class="chat-log" aria-live="polite"><p class="chat-system">The game chat is visible in the game. A separate feed requires the client hook described in README.</p></div><div class="chat-footer">AFK MANAGER · LOCAL SESSION</div></aside>
+        </div>
+      </section>
+      <footer class="dashboard-footer"><span>Independent community project.</span><span>Not affiliated with Mojang or Microsoft.</span></footer>
+    </section>
+    <footer class="auth-footer">Open source · Use only on servers where AFK automation is allowed.</footer>
+  </main>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
