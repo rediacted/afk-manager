@@ -1,4 +1,4 @@
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js?v=0.1.2";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js?v=0.1.3";
 
 const $ = (id) => document.getElementById(id);
 const frame = $("gameFrame");
@@ -140,6 +140,17 @@ window.addEventListener("message", (event) => {
 });
 
 $("openGameButton").addEventListener("click", connectGame);
+$("openNewTabButton").addEventListener("click", () => {
+  const raw = $("clientUrlInput").value.trim();
+  if (!raw) return addChatLine("Enter a client URL first.");
+  let url;
+  try { url = new URL(raw, window.location.href); }
+  catch { return addChatLine("That client URL is not valid."); }
+  if (!["https:", "http:"].includes(url.protocol)) return addChatLine("Only HTTP(S) URLs are supported.");
+  const opened = window.open(url.href, "_blank", "noopener,noreferrer");
+  if (!opened) addChatLine("The browser blocked the new tab. Allow pop-ups for this site and try again.");
+  else addChatLine("Opened Eaglercraft in a separate tab. This dashboard cannot control or read chat from that cross-site tab.");
+});
 $("reloadGameButton").addEventListener("click", () => {
   if (!connected) return;
   stopAfk(false);
