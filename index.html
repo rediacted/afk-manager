@@ -42,6 +42,45 @@
         <div><p class="eyebrow">CONTROL ROOM</p><h1>AFK <span>Manager</span></h1><p class="muted" id="welcomeText">Your browser session is controlled from here.</p></div>
         <div class="account-area"><span id="accountEmail" class="account-email"></span><button id="signOutButton" class="ghost-button" type="button">Sign out</button></div>
       </div>
+      <section class="panel cloud-status-panel">
+        <div class="panel-heading"><div><p class="eyebrow">CLOUD SERVICE</p><h2>Connection runner</h2></div><span class="runner-badge"><i class="dot"></i> Not connected</span></div>
+        <p class="muted">Your account and server profiles can be saved here. A persistent game runner has not been deployed yet, so cloud sessions and 24/7 connections are not active.</p>
+      </section>
+
+      <section class="manager-grid">
+        <section class="panel manager-panel">
+          <div class="panel-heading"><div><p class="eyebrow">01 / ACCOUNTS</p><h2>Game profiles</h2></div><span class="step-number" id="accountCount">0</span></div>
+          <p class="hint">Save display names and platform types. Do not enter passwords, Microsoft codes, or session tokens.</p>
+          <form id="accountForm" class="manager-form">
+            <label>Display name<input id="accountName" maxlength="48" required placeholder="e.g. My Eagler account"></label>
+            <label>Platform<select id="accountEdition"><option value="eaglercraft">Eaglercraft</option><option value="java">Java Edition</option><option value="bedrock">Bedrock</option></select></label>
+            <label>Notes (optional)<input id="accountNotes" maxlength="500" placeholder="Optional note"></label>
+            <button class="primary-button" type="submit">＋ Save profile</button>
+          </form>
+          <div id="accountList" class="record-list"><p class="empty-record">Sign in to load your profiles.</p></div>
+        </section>
+
+        <section class="panel manager-panel">
+          <div class="panel-heading"><div><p class="eyebrow">02 / SERVERS</p><h2>Server list</h2></div><span class="step-number" id="serverCount">0</span></div>
+          <form id="serverForm" class="manager-form">
+            <label>Server name<input id="serverName" maxlength="64" required placeholder="My server"></label>
+            <label>Server address<input id="serverAddress" maxlength="255" required placeholder="play.example.net"></label>
+            <div class="form-split">
+              <label>Port (optional)<input id="serverPort" type="number" min="1" max="65535" placeholder="Auto"></label>
+              <label>Platform<select id="serverEdition"><option value="eaglercraft">Eaglercraft</option><option value="java">Java Edition</option><option value="bedrock">Bedrock</option></select></label>
+            </div>
+            <label>Version<input id="serverVersion" maxlength="32" value="Auto" placeholder="Auto"></label>
+            <button class="primary-button" type="submit">＋ Save server</button>
+          </form>
+          <div id="serverList" class="record-list"><p class="empty-record">Sign in to load your servers.</p></div>
+        </section>
+      </section>
+
+      <section class="panel activity-panel">
+        <div class="panel-heading"><div><p class="eyebrow">03 / ACTIVITY</p><h2>Recent events</h2></div><button id="refreshRecordsButton" class="ghost-button" type="button">Refresh</button></div>
+        <div id="activityList" class="activity-list"><p class="empty-record">Your recent account activity will appear here.</p></div>
+      </section>
+
       <div class="dashboard-grid">
         <section class="panel setup-panel">
           <div class="panel-heading"><div><p class="eyebrow">01 / SETUP</p><h2>Game connection</h2></div><span class="step-number">01</span></div>
@@ -71,6 +110,6 @@
     </section>
     <footer class="auth-footer">Open source · Use only on servers where AFK automation is allowed.</footer>
   </main>
-  <script type="module" src="./src/app.js?v=0.1.4"></script>
+  <script type="module" src="./src/app.js?v=0.2.0"></script>
 </body>
 </html>
