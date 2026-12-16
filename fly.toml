@@ -4,7 +4,7 @@
 #
 # Change `app` if the name is already taken on Fly.io. Change `primary_region`
 # to a region close to your Minecraft server (for example iad, ewr, lhr, fra).
-app = "afk-manager-runner"
+app = "afk-manager"
 primary_region = "iad"
 
 [build]

@@ -7,4 +7,4 @@ export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ji2NRUqcga__Z79GzrkynQ_w
 
 // Optional: URL of your always-on cloud runner (for example https://afk-runner.onrender.com).
 // Leave empty to use the same origin that serves this page. Users can also set it in Settings.
-export const RUNNER_URL = "";
+export const RUNNER_URL = "https://afk-manager.fly.dev";
