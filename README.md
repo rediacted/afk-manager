@@ -1,89 +1,130 @@
 # AFK Manager
 
-A free, open-source browser dashboard that launches the configured Eaglercraft 26.2 browser client and provides a session control panel.
+A cloud Minecraft AFK client with a dark, purple dashboard inspired by afkclient.pro. Add your Java, Bedrock or offline accounts, connect them to servers, then close the browser tab — a small always-on **cloud runner** keeps every bot in the game.
 
-> **v0.2.0 preview.** The dashboard and Supabase account UI are included. GitHub Pages downloads the latest bridge-enabled HighSix 26.2 HTML release and serves it under the manager's origin. The original Workers client remains available as a view-only option.
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/rediacted/afk-manager)
+
+> **Why it stays online:** the browser is only the control panel. Minecraft connections live inside the Node.js runner in `server/`, not in the page. Closing the tab, signing out, switching devices or locking your PC does not disconnect any bot. You only need the runner itself to keep running (locally, on a VPS or on an always-on host).
 
 ## Features
 
-- Email/password sign-up and sign-in through Supabase Auth.
-- Same-origin AFK-enabled HighSix 26.2 client, downloaded from its public build release during Pages deployment.
-- One-click link to the original external Eaglercraft 26.2 client (view-only).
-- User-controlled Start AFK and Stop controls, connected through a client-side `postMessage` bridge.
-- Interactive live game view.
-- Optional separate chat feed using the documented bridge event.
-- GitHub Pages deployment workflow.
-- MIT-licensed AFK Manager source code.
+- **Runs without the tab open.** Bots are owned by the runner. The dashboard reconnects from any device and shows the live state.
+- **Server folders.** Group accounts per server (Java or Bedrock), connect or disconnect the whole folder at once, and give each account its own bot.
+- **Accounts.** Microsoft device-code sign-in for Java and Bedrock (no Microsoft password is ever requested), plus offline/cracked usernames. Refresh sign-in and delete accounts with their cached tokens.
+- **Live console.** Read server chat, send messages and commands; chat history stays on the runner while the tab is closed.
+- **Bot views.** Inventory (hotbar, main inventory, armor, off-hand, select slot, use held item), live stats (health, hunger, XP, ping, position, block, version, route, session), player list, per-account activity and settings.
+- **AFK automation.** Auto-Reconnect with exponential backoff, Anti-AFK (swing, look, jump), Auto-Respawn, Auto Eat (Java) and scheduled chat commands.
+- **SOCKS5 proxies for Java.** Username/password support; passwords are encrypted at rest with AES-256-GCM.
+- **Desired-online resume.** After a runner restart, bots that should be online reconnect automatically.
+- **Savable dashboard login.** Supabase email/password auth on the runner; local preview mode for development.
+- **Deployment ready.** Dockerfile, Render Blueprint (`render.yaml`) and a static GitHub Pages workflow for the dashboard.
 
-## Important limitations
+## How it works
 
-1. GitHub Pages is static hosting. The game runs in the visitor's browser, so the game tab and device must remain awake. Closing the game tab or sleeping the device ends the session. AFK Manager does not keep running after the game is closed.
-2. The AFK-enabled HighSix 26.2 build is downloaded from the public HighSix release and served under this same GitHub Pages origin. This lets the dashboard send explicit Start and Stop messages to the client bridge. The original Workers-hosted Eaglercraft page remains a separate view-only link.
-3. The generated HighSix 26.2 HTML is fetched from the public HighSix Client release during Pages deployment; it is not committed to this repository. The original external Workers client is available as a view-only option.
-4. The game chat is visible inside the live game view. A separate chat feed is not yet implemented because the Eaglercraft chat is rendered inside the game canvas; it needs a client-side chat event hook.
-5. Java Edition support is not included in this browser-only preview. A Java session runner would require separate always-on hosting and its own account/authentication design.
-6. Only use AFK automation on servers where it is permitted. This project does not bypass authentication, anti-cheat, bans or server rules.
-
-## Setup
-
-### 1. Configure accounts with Supabase
-
-Create a Supabase project. In **Project Settings → API**, copy the project URL and the **publishable key**. Edit `src/config.js`:
-
-```js
-export const SUPABASE_URL = "https://YOUR_PROJECT.supabase.co";
-export const SUPABASE_PUBLISHABLE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+```
+Browser dashboard (landing + app)  ──HTTPS/WebSocket──▶  Cloud runner (server/)
+                                                         ├─ mineflayer (Java)
+                                                         ├─ bedrock-protocol (Bedrock)
+                                                         ├─ prismarine-auth (Microsoft device code)
+                                                         └─ data/runner.json + data/auth cache
 ```
 
-Never put a Supabase `service_role` key or any secret key in this browser project.
+- `server/index.js` serves this repository's static frontend and exposes `/api/health` and `/ws`.
+- The WebSocket authenticates with a Supabase access token (or a local preview token when explicitly allowed).
+- The runner stores accounts, server folders, proxies, bot configs, desired-online state, chat and activity in `data/runner.json`; proxy passwords are encrypted and Microsoft token caches live in `data/auth/`.
+- Supported versions: Java `1.8.8` through `26.1` (auto-detect with Latest on Java), Bedrock up to `1.26.70`.
 
-In **Authentication → URL Configuration**, set the Site URL to your deployed GitHub Pages URL and add that URL as an allowed Redirect URL. Depending on your Supabase settings, new users may need to confirm their email before signing in.
+## Quick start (local)
 
-### 2. Launch Eaglercraft 26.2
+Requires Node.js 22 or newer.
 
-The manager's embedded launcher uses the AFK-enabled HighSix Client 26.2 build at `./game/highsix-client-26.2.html`, served from the same GitHub Pages origin. The HighSix source repository adds `addons/afk-manager.js`, which accepts manual Start/Stop messages from the manager. The original Workers URL (`https://eaglercraft-26-2-u1-cdn.u2471966200.workers.dev/eaglercraft-26.2-u1.html?v=u1`) is still available from the dashboard as a separate, view-only client.
-
-### 3. Deploy with GitHub Pages
-
-In the repository settings, open **Pages** and select **GitHub Actions** as the deployment source. The included workflow deploys the site on pushes to `main`.
-
-### 4. Use it
-
-1. Open the deployed Pages URL.
-2. Create an account or sign in.
-3. Open the embedded AFK-enabled HighSix 26.2 client and connect to your server.
-4. Press **Start AFK** only where the server permits it; press **Stop** to end the helper.
-
-
-## Separate chat feed integration
-
-At the point where your client receives a chat line, dispatch:
-
-```js
-window.dispatchEvent(new CustomEvent("afk-manager:chat", {
-  detail: "[Server] Example chat message"
-}));
+```bash
+npm install
+cp .env.example .env
+# For local preview mode only, set AFK_ALLOW_LOCAL_AUTH=1 and NODE_ENV=development in .env
+npm start
 ```
 
-The bridge forwards this to the parent dashboard. The current HighSix add-on sends AFK state messages; the separate chat event hook still needs to be connected to the client's chat receive path.
+Open `http://localhost:3000`.
+
+**No local install?** Open the repo in a GitHub Codespace with the badge above. The included `.devcontainer` installs dependencies and starts the runner on port `3000`; open the forwarded private URL and click **Continue with local preview**. Codespaces is free within GitHub's monthly quota but stops after idle time and has a 12-hour maximum session, so it is a temporary runner rather than 24/7 hosting. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#option-d--github-codespaces-free-temporary-runner).
+
+- **Email sign-in:** uses Supabase Auth. Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in `src/config.js` and `.env` if you use your own Supabase project. New accounts may need to confirm their email first.
+- **Local preview:** when `AFK_ALLOW_LOCAL_AUTH=1` (or outside production unless disabled), the sign-in dialog offers **Continue with local preview**. Data is stored under `local:preview` on that runner only.
+- Add an account (**Add account** → Microsoft device code or offline username), create a **New server**, pick the accounts to include, and connect. Close the tab and reopen the dashboard — the bot is still online.
+
+Run the automated runner test:
+
+```bash
+npm test
+```
+
+`test/runner.test.js` starts a real local Minecraft 1.20.4 server and runner, connects a bot, closes the dashboard WebSocket, confirms the bot stays online, relays chat, forces a kick and confirms auto-reconnect while the dashboard is still closed, then verifies manual disconnect and invalid-token rejection.
+
+## Configuration
+
+| Variable | Purpose |
+| --- | --- |
+| `PORT`, `HOST` | Runner HTTP/WebSocket port (default `3000`, `0.0.0.0`). |
+| `DATA_DIR` | Persistent data folder (default `./data`). Must be on a persistent volume for 24/7 use. |
+| `AFK_SECRET` | Secret used to encrypt proxy passwords. If empty, a key is generated at `data/secret.key`. |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Runner-side Supabase project used to verify access tokens (`SUPABASE_PUBLISHABLE_KEY` is also accepted). |
+| `AFK_ALLOW_LOCAL_AUTH` | `1` enables local preview sign-in. Set `0` in production. |
+| `ALLOWED_ORIGINS` | Comma-separated browser origins allowed to open `/ws` when the dashboard is on another origin (for example `https://rediacted.github.io`). Same-origin requests to the runner are always allowed. |
+| `MAX_ACTIVE_CONNECTIONS` | Simultaneous active bot connections per user (default `8`). |
+| `MAX_ACCOUNTS`, `MAX_SERVERS`, `MAX_PROXIES` | Per-user limits (default `50` each). |
+
+Public browser settings live in `src/config.js`: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and optional `RUNNER_URL`. Never put a Supabase `service_role` key or runner secret in `src/` — everything there is public.
+
+## Deploy for 24/7 use
+
+Keeping bots online when every device is off requires an always-on host for the runner. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for step-by-step instructions.
+
+- **Docker or VPS (recommended):** build the included `Dockerfile`, mount a persistent volume at `/app/data`, and restart automatically. `docker run -d --restart unless-stopped -p 3000:3000 -v afk-data:/app/data --env-file .env afk-manager`.
+- **Render Blueprint:** `render.yaml` provisions a Docker web service with a 1 GB persistent disk mounted at `/var/data`. Always-on service + disk requires Render's **Starter** plan (paid); the free tier sleeps after inactivity and does not keep a disk. Set `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `ALLOWED_ORIGINS` in the Render dashboard.
+- **GitHub Pages dashboard only:** the included workflow deploys the landing page and dashboard to GitHub Pages. Pages cannot host Node.js, so enter your runner URL in **Settings → Runner URL** (or set `RUNNER_URL` in `src/config.js`). Add `https://rediacted.github.io` to the runner's `ALLOWED_ORIGINS`.
+- **GitHub Codespaces (free, temporary):** the included `.devcontainer` installs dependencies and starts the runner automatically on port `3000`. Open the forwarded private URL and use local preview. Codespaces stops after 30 minutes idle by default (adjustable up to 240 minutes), stops after 12 hours at most, and has a limited monthly free quota; bots disconnect when it stops and reconnect when you open it again.
+
+## Security and privacy
+
+- AFK Manager never asks for a Microsoft password. Microsoft sign-in uses a one-time device code entered on Microsoft's own page; tokens are cached only on the runner and removed when the account is deleted.
+- Proxy passwords are encrypted before being written to disk and are never returned to the browser.
+- Delete an account to remove its cached tokens, chat history, bot configs and folder assignments.
+- Set `AFK_ALLOW_LOCAL_AUTH=0` and a strong `AFK_SECRET` on any runner that other people can reach.
+- Use AFK automation only on servers where it is allowed. AFK Manager does not bypass authentication, anti-cheat, bans, captchas or server rules.
 
 ## Project structure
 
 ```
-index.html
+index.html               Landing page + dashboard shell
 src/
-  app.js
-  afk-bridge.js
-  config.js
-  styles.css
-game/
-  README.md
-.github/workflows/pages.yml
-LICENSE
+  app.js                 Dashboard controller (auth, routes, WebSocket, views, modals)
+  config.js              Public Supabase + optional runner URL settings
+  styles.css             Base design system + landing + auth/modal/toast styles
+  dashboard.css          Dashboard layout, views, forms and responsive rules
+server/
+  index.js               Express static server + /api/health + /ws
+  lib/
+    auth.js              Supabase token verification + local preview rules
+    bot-manager.js       Accounts, servers, proxies, commands, snapshots, auth flow
+    bot-session.js       mineflayer / bedrock-protocol session + reconnect + automation
+    security.js          AES-256-GCM secret box
+    store.js             Atomic JSON store with debounce + corrupt-file backup
+    util.js              Validation, settings normalisation, error helpers
+test/runner.test.js      End-to-end runner integration test
+docs/                    Deployment and first-run guides
+.devcontainer/           GitHub Codespaces runner (Node 22, auto-start, port 3000)
+Dockerfile, render.yaml  Always-on deployment files
 ```
+
+## Limitations
+
+- The runner must stay awake. Free hosting tiers that sleep or wipe disks are not suitable for 24/7 AFK sessions.
+- The automated test covers Java 1.20.4 end-to-end. Bedrock uses `bedrock-protocol` and is tested at the transport/join level, but full in-game Bedrock spawning has not been verified against a live third-party server. Microsoft device-code sign-in requires a real Microsoft account that owns Minecraft; it cannot be completed in automated local tests.
+- Some servers hide their player list or restrict automation. Automation is best-effort and never guarantees a server will not kick you.
 
 ## License
 
-AFK Manager's original code is licensed under MIT. That license does not cover Minecraft, Eaglercraft, or third-party assets added by the operator.
+AFK Manager's original code is licensed under the MIT License (`LICENSE`). That license does not cover Minecraft, Mojang or Microsoft services or assets.
 
 Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.

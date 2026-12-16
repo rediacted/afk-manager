@@ -1,11 +1,15 @@
-name: Deploy AFK Manager to GitHub Pages
+name: Deploy AFK Manager dashboard to GitHub Pages
 
 on:
   push:
     branches: ["main"]
+    paths:
+      - "index.html"
+      - "src/**"
+      - "favicon.svg"
+      - "manifest.webmanifest"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
-  schedule:
-    - cron: "*/15 * * * *"
 
 permissions:
   contents: read
@@ -29,60 +33,16 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Download latest AFK-enabled HighSix 26.2 build
-        id: client
+      - name: Build static site
         run: |
-          python3 - <<'PY'
-          import json
-          import pathlib
-          import urllib.request
-
-          api = "https://api.github.com/repos/rediacted/eagler-modloader-26.2/releases?per_page=30"
-          req = urllib.request.Request(api, headers={
-              "Accept": "application/vnd.github+json",
-              "User-Agent": "AFK-Manager-Pages"
-          })
-          with urllib.request.urlopen(req, timeout=30) as response:
-              releases = json.load(response)
-
-          candidates = []
-          for release in releases:
-              if release.get("draft") or not release.get("prerelease"):
-                  continue
-              for asset in release.get("assets", []):
-                  if asset.get("name") == "highsix-client-26.2.html":
-                      candidates.append((release.get("created_at", ""), release, asset))
-
-          if not candidates:
-              print("HighSix AFK-enabled build is not published yet; leaving the current Pages site unchanged.")
-              with open(__import__("os").environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-                  output.write("available=false\n")
-              raise SystemExit(0)
-
-          _, release, asset = max(candidates, key=lambda item: item[0])
-          download = urllib.request.Request(asset["browser_download_url"], headers={
-              "User-Agent": "AFK-Manager-Pages",
-              "Accept": "application/octet-stream"
-          })
-          with urllib.request.urlopen(download, timeout=180) as response:
-              data = response.read()
-
-          if len(data) < 100000:
-              raise SystemExit("Downloaded HighSix HTML is unexpectedly small; refusing to publish it.")
-
-          target = pathlib.Path("game/highsix-client-26.2.html")
-          target.parent.mkdir(parents=True, exist_ok=True)
-          target.write_bytes(data)
-          with open(__import__("os").environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write("available=true\n")
-          print("Downloaded", asset["name"], "from", release["tag_name"], "-", len(data), "bytes")
-          PY
+          rm -rf _site
+          mkdir -p _site
+          cp index.html favicon.svg manifest.webmanifest _site/
+          cp -R src _site/src
       - name: Upload site
-        if: steps.client.outputs.available == 'true'
         uses: actions/upload-pages-artifact@v4
         with:
-          path: "."
+          path: "_site"
       - name: Deploy
-        if: steps.client.outputs.available == 'true'
         id: deployment
         uses: actions/deploy-pages@v4

@@ -1,0 +1,13 @@
+{
+  "name": "AFK Manager Runner",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22-bookworm",
+  "postCreateCommand": "npm ci --no-audit --no-fund",
+  "postStartCommand": "bash .devcontainer/start-runner.sh",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "AFK Manager",
+      "onAutoForward": "openBrowser"
+    }
+  }
+}

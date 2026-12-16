@@ -1,0 +1,17 @@
+{
+  "name": "AFK Manager — Minecraft Cloud Client",
+  "short_name": "AFK Manager",
+  "description": "Keep Minecraft accounts online 24/7 from the cloud.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#08060f",
+  "theme_color": "#8b5cf6",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

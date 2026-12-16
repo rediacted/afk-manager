@@ -1,0 +1,8 @@
+node_modules/
+data/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+game/highsix-client-26.2.html

@@ -1,7 +1,5 @@
-# Add your Eaglercraft client
+# `game/` is retired
 
-The launcher now defaults to the configured external Eaglercraft 26.2 client URL in `index.html`. This folder is optional for a same-origin client build you are authorized to host.
+Earlier versions of AFK Manager loaded a browser Eaglercraft client from this folder. The project is now a real cloud client: Minecraft connections run inside the Node.js runner in `server/`, so bots stay online when the browser tab is closed.
 
-For full AFK control and chat relay, use a same-origin client here and include `../src/afk-bridge.js` before the game initializes. The default external URL is cross-origin and therefore view-only from the dashboard.
-
-No Minecraft or Eaglercraft game assets are included in this repository.
+Nothing here is required. The runner still serves `/game` as an empty static path for backwards compatibility, but the new dashboard does not load a browser game.

@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: afk-manager-runner
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+      - key: AFK_ALLOW_LOCAL_AUTH
+        value: "0"
+      - key: AFK_SECRET
+        generateValue: true
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+    disk:
+      name: afk-data
+      mountPath: /var/data
+      sizeGB: 1

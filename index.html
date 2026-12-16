@@ -2,114 +2,430 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0c1322">
-  <meta name="description" content="AFK Manager — control your Eaglercraft browser session.">
-  <title>AFK Manager</title>
-  <link rel="stylesheet" href="./src/styles.css?v=0.3.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08060f">
+  <meta name="description" content="AFK Manager keeps your Minecraft Java, Bedrock and offline accounts online 24/7 from the cloud. Close the tab and turn off your PC.">
+  <title>AFK Manager — Minecraft AFK client, 24/7 in the cloud</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/styles.css?v=0.4.0">
+  <link rel="stylesheet" href="./src/dashboard.css?v=0.4.0">
 </head>
 <body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <main class="shell">
-    <header class="topbar">
-      <a class="brand" href="./"><span class="brand-mark">A</span><span>AFK <b>MANAGER</b></span></a>
-      <div class="topbar-right"><span class="status-pill"><i class="dot"></i><span id="topStatus">Not connected</span></span><span class="version">v0.1.0</span></div>
+  <svg width="0" height="0" class="svg-defs" aria-hidden="true">
+    <defs>
+      <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#b77cff"/>
+        <stop offset="0.55" stop-color="#8b5cf6"/>
+        <stop offset="1" stop-color="#5b21b6"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Public landing page -->
+  <div id="publicApp" class="public-app">
+    <div class="site-bg" aria-hidden="true">
+      <div class="site-glow site-glow-one"></div>
+      <div class="site-glow site-glow-two"></div>
+      <div class="site-grid"></div>
+    </div>
+
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="AFK Manager home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="url(#brandGrad)"/><path d="M16 6.5 24.5 11v10L16 25.5 7.5 21V11L16 6.5Z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.8 11.2 16 15.7l8.2-4.5M16 15.7v9.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-name">AFK <b>Manager</b></span>
+        <span class="brand-tag">CLOUD</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="site-actions">
+        <button class="btn btn-ghost btn-sm" type="button" data-action="open-auth" data-mode="signin">Sign in</button>
+        <button class="btn btn-primary btn-sm" type="button" data-action="open-auth" data-mode="signup">Start AFK now</button>
+      </div>
     </header>
 
-    <section id="authScreen" class="auth-layout">
-      <div class="auth-copy">
-        <p class="eyebrow">YOUR SESSION. YOUR CONTROL.</p>
-        <h1>Stay connected<br><span>on your terms.</span></h1>
-        <p class="muted lead">A control room for an Eaglercraft browser session. Open your own 26.2 client, view the game, and start or stop the helper yourself.</p>
-        <div class="feature-row"><span>LIVE GAME VIEW</span><span>MANUAL START / STOP</span><span>PUBLIC SOURCE</span></div>
-      </div>
-      <section class="panel auth-panel">
-        <div class="panel-heading"><div><p class="eyebrow">ACCOUNT</p><h2 id="authTitle">Welcome back</h2></div><span class="shield-icon">◈</span></div>
-        <p id="authDescription" class="muted">Sign in to open your AFK Manager dashboard.</p>
-        <form id="authForm" class="stack">
-          <label>Email address<input id="emailInput" type="email" autocomplete="email" required placeholder="you@example.com"></label>
-          <label>Password<input id="passwordInput" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></label>
-          <button id="authSubmit" class="primary-button" type="submit">Sign in</button>
-        </form>
-        <button id="authModeToggle" class="text-button" type="button">New here? Create an account</button>
-        <p id="authMessage" class="message" role="status" aria-live="polite"></p>
-        <p class="tiny muted">AFK Manager never asks for your Microsoft or Minecraft password.</p>
-      </section>
-    </section>
-
-    <section id="dashboard" class="dashboard hidden"><aside class="sidebar"><a class="side-brand" href="./">❄ <b>AFK MANAGER</b></a><p class="nav-label">WORKSPACE</p><nav class="side-nav"><a href="#overview">▦　Overview</a><a href="#accounts">♙　Accounts</a><a href="#servers">⌁　Servers</a><a href="#liveview">▣　Live viewer</a><a href="#activity">◷　Activity</a></nav><div class="sidebar-bottom"><span class="mini-dot"></span><b>Cloud runner</b><small>Not deployed</small></div></aside><div class="dashboard-content">
-      <div class="dashboard-heading">
-        <div><p class="eyebrow">CONTROL ROOM</p><h1>AFK <span>Manager</span></h1><p class="muted" id="welcomeText">Your browser session is controlled from here.</p></div>
-        <div class="account-area"><span id="accountEmail" class="account-email"></span><button id="signOutButton" class="ghost-button" type="button">Sign out</button></div>
-      </div>
-      <section class="panel cloud-status-panel">
-        <div class="panel-heading"><div><p class="eyebrow">CLOUD SERVICE</p><h2>Connection runner</h2></div><span class="runner-badge"><i class="dot"></i> Not connected</span></div>
-        <p class="muted">Your account and server profiles can be saved here. A persistent game runner has not been deployed yet, so cloud sessions and 24/7 connections are not active.</p>
-      </section>
-
-      <section class="manager-grid">
-        <section class="panel manager-panel">
-          <div class="panel-heading"><div><p class="eyebrow">01 / ACCOUNTS</p><h2>Game profiles</h2></div><span class="step-number" id="accountCount">0</span></div>
-          <p class="hint">Save display names and platform types. Do not enter passwords, Microsoft codes, or session tokens.</p>
-          <form id="accountForm" class="manager-form">
-            <label>Display name<input id="accountName" maxlength="48" required placeholder="e.g. My Eagler account"></label>
-            <label>Platform<select id="accountEdition"><option value="eaglercraft">Eaglercraft</option><option value="java">Java Edition</option><option value="bedrock">Bedrock</option></select></label>
-            <label>Notes (optional)<input id="accountNotes" maxlength="500" placeholder="Optional note"></label>
-            <button class="primary-button" type="submit">＋ Save profile</button>
-          </form>
-          <div id="accountList" class="record-list"><p class="empty-record">Sign in to load your profiles.</p></div>
-        </section>
-
-        <section class="panel manager-panel">
-          <div class="panel-heading"><div><p class="eyebrow">02 / SERVERS</p><h2>Server list</h2></div><span class="step-number" id="serverCount">0</span></div>
-          <form id="serverForm" class="manager-form">
-            <label>Server name<input id="serverName" maxlength="64" required placeholder="My server"></label>
-            <label>Server address<input id="serverAddress" maxlength="255" required placeholder="play.example.net"></label>
-            <div class="form-split">
-              <label>Port (optional)<input id="serverPort" type="number" min="1" max="65535" placeholder="Auto"></label>
-              <label>Platform<select id="serverEdition"><option value="eaglercraft">Eaglercraft</option><option value="java">Java Edition</option><option value="bedrock">Bedrock</option></select></label>
-            </div>
-            <label>Version<input id="serverVersion" maxlength="32" value="Auto" placeholder="Auto"></label>
-            <button class="primary-button" type="submit">＋ Save server</button>
-          </form>
-          <div id="serverList" class="record-list"><p class="empty-record">Sign in to load your servers.</p></div>
-        </section>
-      </section>
-
-      <section class="panel activity-panel">
-        <div class="panel-heading"><div><p class="eyebrow">03 / ACTIVITY</p><h2>Recent events</h2></div><button id="refreshRecordsButton" class="ghost-button" type="button">Refresh</button></div>
-        <div id="activityList" class="activity-list"><p class="empty-record">Your recent account activity will appear here.</p></div>
-      </section>
-
-      <div class="dashboard-grid">
-        <section class="panel setup-panel">
-          <div class="panel-heading"><div><p class="eyebrow">01 / SETUP</p><h2>Game connection</h2></div><span class="step-number">01</span></div>
-          <label>Eaglercraft client URL<input id="clientUrlInput" type="text" value="https://eaglercraft-26-2-u1-cdn.u2471966200.workers.dev/eaglercraft-26.2-u1.html?v=u1" spellcheck="false"></label>
-          <p class="hint">The original Eaglercraft client opens in a separate tab. AFK bridge controls will be available once the integrated HighSix build is deployed.</p>
-          <div class="button-row"><button id="openGameButton" class="primary-button" type="button">Open Eaglercraft 26.2</button><button id="openNewTabButton" class="ghost-button" type="button">Open original client (view only)</button><button id="reloadGameButton" class="ghost-button" type="button" disabled>Reload</button></div>
-          <div class="connection-line"><span class="label-muted">BRIDGE</span><span id="bridgeStatus" class="state-wait">Waiting for game…</span></div>
-        </section>
-        <section class="panel afk-panel">
-          <div class="panel-heading"><div><p class="eyebrow">02 / SESSION</p><h2>AFK controller</h2></div><span class="step-number">02</span></div>
-          <div class="session-state"><span class="large-dot" id="sessionDot"></span><div><strong id="sessionState">Stopped</strong><span id="sessionDetail" class="muted">Connect a compatible client first.</span></div></div>
-          <div class="button-row control-buttons"><button id="startButton" class="start-button" type="button" disabled>▶ Start AFK</button><button id="stopButton" class="stop-button" type="button" disabled>■ Stop</button></div>
-          <p class="hint">The helper runs only while this page and game remain open. It sends short paired movement inputs. Use this only where permitted by the server.</p>
-        </section>
-      </div>
-      <section class="panel live-panel">
-        <div class="panel-heading live-heading"><div><p class="eyebrow">03 / LIVE VIEW</p><h2>Game monitor</h2></div><div class="live-actions"><span id="viewStatus" class="state-wait">No game</span><button id="fullscreenButton" class="ghost-button" type="button">Fullscreen</button></div></div>
-        <div class="monitor-grid">
-          <div class="game-stage" id="gameStage">
-            <div id="emptyState" class="empty-state"><div class="empty-icon">▣</div><strong>Your game will appear here</strong><span>Open a same-site Eaglercraft 26.2 client to begin.</span></div>
-            <iframe id="gameFrame" title="Eaglercraft 26.2 game" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen></iframe>
+    <main id="top" class="landing">
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="hero-eyebrow"><span class="pulse-dot"></span> MINECRAFT AFK CLIENT <span class="sep">/</span> 24/7 CLOUD</div>
+          <h1>Stay online 24/7, <span class="grad-text">even with your PC off.</span></h1>
+          <p class="hero-lead">AFK Manager is a cloud Minecraft client for Java, Bedrock and offline accounts. Add your account, pick a server, connect — then close this tab. Your bot stays in the game.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-lg" type="button" data-action="open-auth" data-mode="signup">Start AFK now <span aria-hidden="true">→</span></button>
+            <a class="btn btn-ghost btn-lg" href="#how-it-works">See how it works</a>
           </div>
-          <aside class="chat-panel"><div class="chat-title"><span>CHAT / EVENTS</span><span class="chat-live"><i class="dot"></i> LIVE</span></div><div id="chatLog" class="chat-log" aria-live="polite"><p class="chat-system">The game chat is visible in the game. A separate feed requires the client hook described in README.</p></div><div class="chat-footer">AFK MANAGER · LOCAL SESSION</div></aside>
+          <ul class="hero-points" aria-label="Highlights">
+            <li><span>✓</span> No download</li>
+            <li><span>✓</span> Tab can close</li>
+            <li><span>✓</span> Java, Bedrock &amp; offline</li>
+          </ul>
+        </div>
+
+        <div class="hero-stage" aria-label="Preview of the AFK Manager dashboard">
+          <div class="hero-window">
+            <div class="hero-window-bar">
+              <div class="window-dots"><i></i><i></i><i></i></div>
+              <span class="window-title">AFK Manager — Dashboard</span>
+              <span class="window-live"><i></i> CLOUD RUNNER</span>
+            </div>
+            <div class="hero-window-body">
+              <aside class="hero-side">
+                <div class="hero-side-brand"><span class="brand-mark small"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="url(#brandGrad)"/><path d="M16 6.5 24.5 11v10L16 25.5 7.5 21V11L16 6.5Z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.8 11.2 16 15.7l8.2-4.5M16 15.7v9.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg></span> AFK Manager</div>
+                <div class="hero-side-btn">+ Add server</div>
+                <div class="hero-side-label">SERVER FOLDERS</div>
+                <div class="hero-folder">
+                  <div class="hero-folder-row"><span class="folder-ico">▾</span><span class="folder-ico box">▣</span><b>DonutSMP</b><em>1/2</em></div>
+                  <div class="hero-bot-row active"><i class="mini-dot green"></i><span>Cargera</span><small>Online</small></div>
+                  <div class="hero-bot-row"><i class="mini-dot"></i><span>AltAccount</span><small>Off</small></div>
+                </div>
+                <div class="hero-folder">
+                  <div class="hero-folder-row"><span class="folder-ico">▾</span><span class="folder-ico box">▣</span><b>Hypixel</b><em>0/1</em></div>
+                  <div class="hero-bot-row"><i class="mini-dot"></i><span>Main</span><small>Off</small></div>
+                </div>
+                <div class="hero-runner"><i class="mini-dot green"></i><div><b>Cloud runner</b><small>Connected · 24/7 ready</small></div></div>
+              </aside>
+              <div class="hero-main">
+                <div class="hero-account-head">
+                  <div class="hero-avatar">C</div>
+                  <div class="hero-account-name"><b>Cargera</b><span>donutsmp.net · Java 1.21.11</span></div>
+                  <span class="hero-online"><i></i> Online · 02:14:08</span>
+                </div>
+                <div class="hero-tiles">
+                  <div class="hero-tile"><small>PING</small><b>38 <span>ms</span></b></div>
+                  <div class="hero-tile"><small>HEALTH</small><b>20 <span>/ 20</span></b></div>
+                  <div class="hero-tile"><small>HUNGER</small><b>18 <span>/ 20</span></b></div>
+                  <div class="hero-tile"><small>RECONNECTS</small><b>0</b></div>
+                </div>
+                <div class="hero-panels">
+                  <div class="hero-console">
+                    <div class="hero-panel-title"><span>● LIVE CONSOLE</span><span>CHAT / EVENTS</span></div>
+                    <div class="hero-chat-line system"><time>14:02</time><span>You joined <b>donutsmp.net</b>.</span></div>
+                    <div class="hero-chat-line chat"><time>14:03</time><span><b>[MVP+] Alex:</b> selling stacks at spawn</span></div>
+                    <div class="hero-chat-line system"><time>14:03</time><span>Auto-reconnect armed · 15s</span></div>
+                    <div class="hero-chat-line sent"><time>14:04</time><span>/sell all</span></div>
+                    <div class="hero-chat-line system"><time>14:04</time><span>Sold items for <b class="money">$12,480</b></span></div>
+                    <div class="hero-compose"><span>Message or /command…</span><kbd>Send</kbd></div>
+                  </div>
+                  <div class="hero-radar">
+                    <div class="hero-panel-title"><span>PLAYER RADAR</span><span>4 nearby</span></div>
+                    <div class="radar-map">
+                      <div class="radar-ring r1"></div>
+                      <div class="radar-ring r2"></div>
+                      <div class="radar-cross h"></div>
+                      <div class="radar-cross v"></div>
+                      <div class="radar-self"><i></i></div>
+                      <span class="radar-dot d1"></span>
+                      <span class="radar-dot d2"></span>
+                      <span class="radar-dot d3"></span>
+                      <span class="radar-label l1">Alex · 12m</span>
+                      <span class="radar-label l2">Sam · 24m</span>
+                    </div>
+                    <div class="radar-foot"><span>X 148 · Z −72</span><span>Standing on stone</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="float-note float-one"><span class="float-ico">☁</span><div><b>Session stays in the cloud</b><small>Closing this tab does not disconnect you</small></div></div>
+          <div class="float-note float-two"><span class="float-pulse"></span><div><b>Auto-reconnect armed</b><small>Rejoins after kicks and restarts</small></div></div>
         </div>
       </section>
-      <footer class="dashboard-footer"><span>Independent community project.</span><span>Not affiliated with Mojang or Microsoft.</span></footer>
-    </section>
-    </div><footer class="auth-footer">Open source · Use only on servers where AFK automation is allowed.</footer>
-  </main>
-  <script type="module" src="./src/app.js?v=0.3.0"></script>
+
+      <section class="server-marquee" aria-label="Servers people AFK on">
+        <p>AFK ON YOUR FAVOURITE SERVERS</p>
+        <div class="marquee-track">
+          <div class="marquee-group">
+            <span>Hypixel</span><span>DonutSMP</span><span>Minehut</span><span>HugoSMP</span><span>ManaCube</span><span>Purple Prison</span><span>Complex Gaming</span><span>LifeSteal SMP</span><span>PvP Legacy</span>
+          </div>
+          <div class="marquee-group" aria-hidden="true">
+            <span>Hypixel</span><span>DonutSMP</span><span>Minehut</span><span>HugoSMP</span><span>ManaCube</span><span>Purple Prison</span><span>Complex Gaming</span><span>LifeSteal SMP</span><span>PvP Legacy</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="landing-section">
+        <div class="section-intro">
+          <p class="eyebrow">FEATURES YOU'LL ACTUALLY USE</p>
+          <h2>Built to stay online.<br><span class="muted-heading">Not just look busy.</span></h2>
+          <p>Everything needed to keep an account in the game, control it from anywhere, and know it is still there when you come back.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card feature-wide">
+            <div class="feature-art cloud-art">
+              <div class="browser-ghost">
+                <div class="bg-bar"><i></i><i></i><i></i><span>Dashboard — closed</span></div>
+                <div class="bg-lines"><i></i><i></i><i></i></div>
+              </div>
+              <div class="cloud-orbit">
+                <div class="cloud-core">☁</div>
+                <span class="orbit-ring ring-a"></span>
+                <span class="orbit-ring ring-b"></span>
+                <span class="orbit-node n1"></span><span class="orbit-node n2"></span><span class="orbit-node n3"></span>
+              </div>
+              <div class="cloud-status"><span class="pulse-dot"></span> Still online · 24/7</div>
+            </div>
+            <div class="feature-copy">
+              <span class="feature-tag">ALWAYS ON</span>
+              <h3>Truly 24/7 cloud sessions</h3>
+              <p>The Minecraft connection lives on the cloud runner, not in this tab. Close the browser, switch to your phone, or shut down your PC — your account stays in the server.</p>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-art reconnect-art">
+              <div class="chip-row"><span class="chip chip-amber"><i></i> Disconnected</span><span class="arrow-dash">→</span><span class="chip chip-green"><i></i> Online</span></div>
+              <div class="slider-demo"><span>Auto-Reconnect</span><div class="slider-track"><i></i><b></b></div><strong>15s</strong><em>ON</em></div>
+              <div class="timeline-demo"><span></span><span></span><span class="on"></span><small>Back in the server automatically</small></div>
+            </div>
+            <div class="feature-copy">
+              <span class="feature-tag">RESILIENCE</span>
+              <h3>Smart auto-reconnect</h3>
+              <p>Rejoins after kicks, restarts and dropped connections, backing off so it never hammers the server. A manual Disconnect is never retried.</p>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-art antiart">
+              <div class="action-chip">↻ Look around</div>
+              <div class="action-chip delay">↶ Swing arm</div>
+              <div class="action-chip">⇧ Small jump</div>
+              <div class="circular-timer"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="17"/><circle class="prog" cx="22" cy="22" r="17"/></svg><b>30s</b></div>
+            </div>
+            <div class="feature-copy">
+              <span class="feature-tag">ANTI-AFK</span>
+              <h3>Dodge idle kicks</h3>
+              <p>Small head turns, arm swings and jumps keep your session active without walking your character into danger.</p>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-art console-art">
+              <div class="mini-console-line"><time>18:21</time><span><b class="purple">[Server]</b> Welcome back, Cargera</span></div>
+              <div class="mini-console-line"><time>18:22</time><span><b class="white">&lt;Alex&gt;</b> anyone at spawn?</span></div>
+              <div class="mini-console-line typed"><time>18:22</time><span>/sell all<i class="caret"></i></span></div>
+              <div class="mini-console-input"><span>Message or /command…</span><b>Send</b></div>
+            </div>
+            <div class="feature-copy">
+              <span class="feature-tag">LIVE CONTROL</span>
+              <h3>Chat &amp; commands from anywhere</h3>
+              <p>Read everything the account sees, send messages, and run commands. Recent chat is still there when you reopen the dashboard.</p>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-art inv-art">
+              <div class="mini-vitals">
+                <div><small>HEALTH</small><div class="vbar red"><i style="width:92%"></i></div><b>18.5</b></div>
+                <div><small>HUNGER</small><div class="vbar amber"><i style="width:80%"></i></div><b>16</b></div>
+                <div><small>XP</small><div class="vbar purple"><i style="width:56%"></i></div><b>Lv 27</b></div>
+              </div>
+              <div class="mini-inventory">
+                <span class="filled c1">W</span><span class="filled c2">B</span><span class="filled c3">P</span><span class="held">A</span><span class="filled c4">E</span><span></span><span class="filled c5">G</span><span></span><span></span>
+              </div>
+              <div class="mini-xyz"><span>X <b>148</b></span><span>Y <b>64</b></span><span>Z <b>−72</b></span><span>Ping <b>38ms</b></span></div>
+            </div>
+            <div class="feature-copy">
+              <span class="feature-tag">TELEMETRY</span>
+              <h3>Inventory, stats &amp; tab list</h3>
+              <p>See health, hunger, position, ping, players online, and your hotbar with its items. Pick the held slot and use items without opening Minecraft.</p>
+            </div>
+          </article>
+
+          <article class="feature-card feature-wide">
+            <div class="feature-art automation-art">
+              <div class="macro-flow">
+                <div class="macro-head"><span>AUTOMATION</span><span class="chip chip-violet">Every 300s</span></div>
+                <div class="macro-steps">
+                  <div class="macro-step"><i>1</i><div><small>HOLD ITEM</small><b>Hotbar slot 1 · Sell Axe</b></div></div>
+                  <div class="macro-link"></div>
+                  <div class="macro-step"><i>2</i><div><small>CHAT</small><b>/sell all</b></div></div>
+                  <div class="macro-link"></div>
+                  <div class="macro-step"><i>3</i><div><small>AUTO EAT</small><b>When hunger &lt; 14</b></div></div>
+                </div>
+                <div class="macro-foot"><span><i class="pulse-dot"></i> Runs on the runner</span><span>Next run in 02:41</span></div>
+              </div>
+            </div>
+            <div class="feature-copy">
+              <span class="feature-tag">AUTOMATION</span>
+              <h3>Scheduled commands &amp; Auto Eat</h3>
+              <p>Run chat commands on a timer, eat when hunger drops, and respawn automatically. Build a routine once — it keeps running while you are away.</p>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-art proxy-art">
+              <div class="proxy-line"><span class="proxy-pill user">Your account</span><span class="proxy-path"></span><span class="proxy-pill proxy">SOCKS5</span><span class="proxy-path"></span><span class="proxy-pill mc">Server</span></div>
+              <div class="proxy-card-mini"><span><i></i> Proxy saved</span><strong>••••••••</strong><b>Protected</b></div>
+            </div>
+            <div class="feature-copy">
+              <span class="feature-tag">PROXIES</span>
+              <h3>Your own SOCKS5 proxies</h3>
+              <p>Add proxies, test them, and assign one to a server folder. Proxy passwords are encrypted on the runner and never sent back to the browser.</p>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-art device-art">
+              <div class="device desktop"><i></i><i></i><i></i></div>
+              <div class="device tablet"><i></i><i></i></div>
+              <div class="device phone"><i></i><i></i><i></i></div>
+              <span class="device-wire"></span>
+            </div>
+            <div class="feature-copy">
+              <span class="feature-tag">ANY DEVICE</span>
+              <h3>Phone, tablet or PC</h3>
+              <p>Nothing to install. Manage every server folder and account from a browser, then pick up where you left off on another device.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="how-it-works" class="landing-section how-section">
+        <div class="section-intro center">
+          <p class="eyebrow">GET CONNECTED IN 3 STEPS</p>
+          <h2>From zero to online<br><span class="muted-heading">in about a minute.</span></h2>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-num">01</span>
+            <div class="step-art step-art-one">
+              <div class="ms-card">
+                <div class="ms-card-top"><span class="ms-logo">⊞</span><div><b>Sign in to your Microsoft account</b><small>Enter the code shown on your dashboard</small></div></div>
+                <div class="ms-code"><span>9 M 9 R</span><span>D U 4 P</span></div>
+                <div class="ms-card-foot"><i class="pulse-dot"></i> Code entered on microsoft.com/link</div>
+              </div>
+            </div>
+            <h3>Add your account</h3>
+            <p>Pick Java or Bedrock and enter a one-time Microsoft code on Microsoft's own page. For cracked servers, just type an offline username. We never ask for your password.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">02</span>
+            <div class="step-art step-art-two">
+              <div class="server-form-mini">
+                <div class="sfm-title">Add server</div>
+                <div class="sfm-field"><small>SERVER ADDRESS</small><span>donutsmp.net</span></div>
+                <div class="sfm-row"><div class="sfm-field"><small>VERSION</small><span>1.21.11 <i>▾</i></span></div><div class="sfm-field"><small>ACCOUNTS</small><span class="sfm-acc"><i class="mini-dot green"></i> Cargera</span></div></div>
+                <div class="sfm-options"><span class="toggle on"></span> Auto-Reconnect <span class="toggle on"></span> Anti-AFK</div>
+                <div class="sfm-submit">Connect</div>
+              </div>
+            </div>
+            <h3>Add your server</h3>
+            <p>Enter the address, choose or auto-detect the version, pick your accounts, and connect. Your server becomes a folder in the sidebar with its bots inside.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">03</span>
+            <div class="step-art step-art-three">
+              <div class="closed-tab"><span class="tab-x">×</span><div><b>Tab closed</b><small>Connection stays in the cloud</small></div></div>
+              <div class="pulse-line"><span></span><span></span><span></span></div>
+              <div class="online-pill"><i class="pulse-dot"></i> Cargera is still online</div>
+            </div>
+            <h3>Close the tab</h3>
+            <p>That is it. The cloud runner holds the connection to Minecraft. Come back later from any device to read chat, change settings, or disconnect.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="landing-section compare-section">
+        <div class="compare-card">
+          <div class="compare-copy">
+            <p class="eyebrow">WHY CLOUD MATTERS</p>
+            <h2>A browser tab is not a server.</h2>
+            <p>Most browser AFK pages stop the moment you close them. AFK Manager separates the dashboard from the bot process, so your session survives closed tabs, sleeping laptops, and switching devices.</p>
+            <a class="btn btn-primary" href="#faq" data-action="open-auth" data-mode="signup">Put your account in the cloud <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="compare-table">
+            <div class="compare-row head"><span></span><span>Browser tab bot</span><span class="hl">AFK Manager cloud</span></div>
+            <div class="compare-row"><span>Close the tab</span><span class="no">Disconnects</span><span class="yes">Stays online</span></div>
+            <div class="compare-row"><span>Turn off your PC</span><span class="no">Disconnects</span><span class="yes">Stays online</span></div>
+            <div class="compare-row"><span>Auto-reconnect</span><span class="no">Only while open</span><span class="yes">Runs in the cloud</span></div>
+            <div class="compare-row"><span>Control from phone</span><span class="no">Limited</span><span class="yes">Full dashboard</span></div>
+            <div class="compare-row"><span>Chat history</span><span class="no">Lost on refresh</span><span class="yes">Saved on runner</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" class="landing-section faq-section">
+        <div class="section-intro center">
+          <p class="eyebrow">QUESTIONS, ANSWERED</p>
+          <h2>Frequently asked questions</h2>
+        </div>
+        <div class="faq-list">
+          <details open>
+            <summary>Does it keep running if I close the browser tab?<span class="faq-icon">+</span></summary>
+            <p>Yes. When a bot is connected, the Minecraft session runs inside the cloud runner, not in this page. You can close the tab, switch to another device, or turn off your computer. The runner keeps the bot online until you press Disconnect or the runner is stopped.</p>
+          </details>
+          <details>
+            <summary>Is my Microsoft password safe?<span class="faq-icon">+</span></summary>
+            <p>AFK Manager never asks for your Microsoft password. Microsoft sign-in uses a short one-time code that you enter on Microsoft's own page. Your account tokens stay on the runner and are removed when you delete the account.</p>
+          </details>
+          <details>
+            <summary>Which Minecraft versions and editions work?<span class="faq-icon">+</span></summary>
+            <p>Java accounts connect to Java servers from 1.8.8 through 26.1, with the latest supported version picked automatically when you leave the version on Latest. Bedrock accounts connect up to 1.26.70. Offline accounts work on both Java and Bedrock servers that allow cracked clients.</p>
+          </details>
+          <details>
+            <summary>Where do the bots run?<span class="faq-icon">+</span></summary>
+            <p>On the AFK Manager cloud runner: a small Node.js service included with this open-source project. This dashboard talks to it over a secure WebSocket. To keep bots online 24/7, the runner needs to be hosted on an always-on service or VPS.</p>
+          </details>
+          <details>
+            <summary>What can I manage from the dashboard?<span class="faq-icon">+</span></summary>
+            <p>Server folders with multiple accounts, live chat and commands, hotbar and inventory for Java, vitals and position, player list, per-account settings, Auto-Reconnect, Anti-AFK, Auto-Respawn, Auto Eat, scheduled commands, and SOCKS5 proxies for Java connections.</p>
+          </details>
+          <details>
+            <summary>Is AFK automation allowed on every server?<span class="faq-icon">+</span></summary>
+            <p>No. Server rules differ. Use AFK automation only where the server permits it. AFK Manager does not bypass authentication, anti-cheat, bans, captchas, or server rules, and it is not affiliated with Mojang or Microsoft.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="cta-section">
+        <div class="cta-glow" aria-hidden="true"></div>
+        <div class="cta-card">
+          <span class="cta-icon">☁</span>
+          <p class="eyebrow">READY WHEN YOU ARE</p>
+          <h2>Your account stays in the game.<br>You get to log off.</h2>
+          <p>Add an account, connect it once, and let the cloud runner keep it online.</p>
+          <div class="hero-actions centered">
+            <button class="btn btn-primary btn-lg" type="button" data-action="open-auth" data-mode="signup">Start AFK now <span aria-hidden="true">→</span></button>
+            <button class="btn btn-ghost btn-lg" type="button" data-action="open-auth" data-mode="signin">I already have an account</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-brand">
+        <span class="brand-mark small" aria-hidden="true"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="url(#brandGrad)"/><path d="M16 6.5 24.5 11v10L16 25.5 7.5 21V11L16 6.5Z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.8 11.2 16 15.7l8.2-4.5M16 15.7v9.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+        <div><b>AFK Manager</b><small>Open-source Minecraft cloud client.</small></div>
+      </div>
+      <div class="footer-links"><a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#faq">FAQ</a></div>
+      <p class="footer-legal">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Use only on servers where AFK automation is allowed.</p>
+    </footer>
+  </div>
+
+  <!-- Signed-in dashboard app -->
+  <div id="app" class="app hidden" aria-live="off">
+    <div id="sidebarScrim" class="sidebar-scrim" data-action="close-sidebar"></div>
+    <aside id="sidebar" class="sidebar" aria-label="Dashboard navigation"></aside>
+    <div class="app-main">
+      <header id="topbar" class="topbar"></header>
+      <main id="viewRoot" class="view-root"></main>
+    </div>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot" class="toast-root" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">AFK Manager needs JavaScript enabled to sign in and control your cloud sessions.</div>
+  </noscript>
+  <script type="module" src="./src/app.js?v=0.4.0"></script>
 </body>
 </html>
