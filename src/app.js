@@ -10,7 +10,8 @@ let connected = false;
 let bridgeReady = false;
 let afkRunning = false;
 let loadingGame = false;
-let bridgeTimeout = null;\nlet currentUser = null;
+let bridgeTimeout = null;
+let currentUser = null;
 
 function setAuthMessage(message, kind = "") {
   $("authMessage").textContent = message;
@@ -25,12 +26,15 @@ function setBridgeStatus(message, kind = "wait") {
   $("bridgeStatus").className = `state-${kind}`;
 }
 function showDashboard(user) {
+  currentUser = user || null;
   $("authScreen").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
   $("accountEmail").textContent = user?.email || "";
   $("welcomeText").textContent = user?.email ? `Signed in as ${user.email}` : "Your browser session is controlled from here.";
+  if (user?.id && supabase) loadManagerData();
 }
 function showAuth() {
+  currentUser = null;
   $("dashboard").classList.add("hidden");
   $("authScreen").classList.remove("hidden");
 }
