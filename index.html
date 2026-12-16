@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0c1322">
   <meta name="description" content="AFK Manager — control your Eaglercraft browser session.">
   <title>AFK Manager</title>
-  <link rel="stylesheet" href="./src/styles.css">
+  <link rel="stylesheet" href="./src/styles.css?v=0.3.0">
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -37,7 +37,7 @@
       </section>
     </section>
 
-    <section id="dashboard" class="dashboard hidden">
+    <section id="dashboard" class="dashboard hidden"><aside class="sidebar"><a class="side-brand" href="./">❄ <b>AFK MANAGER</b></a><p class="nav-label">WORKSPACE</p><nav class="side-nav"><a href="#overview">▦　Overview</a><a href="#accounts">♙　Accounts</a><a href="#servers">⌁　Servers</a><a href="#liveview">▣　Live viewer</a><a href="#activity">◷　Activity</a></nav><div class="sidebar-bottom"><span class="mini-dot"></span><b>Cloud runner</b><small>Not deployed</small></div></aside><div class="dashboard-content">
       <div class="dashboard-heading">
         <div><p class="eyebrow">CONTROL ROOM</p><h1>AFK <span>Manager</span></h1><p class="muted" id="welcomeText">Your browser session is controlled from here.</p></div>
         <div class="account-area"><span id="accountEmail" class="account-email"></span><button id="signOutButton" class="ghost-button" type="button">Sign out</button></div>
@@ -108,8 +108,8 @@
       </section>
       <footer class="dashboard-footer"><span>Independent community project.</span><span>Not affiliated with Mojang or Microsoft.</span></footer>
     </section>
-    <footer class="auth-footer">Open source · Use only on servers where AFK automation is allowed.</footer>
+    </div><footer class="auth-footer">Open source · Use only on servers where AFK automation is allowed.</footer>
   </main>
-  <script type="module" src="./src/app.js?v=0.2.0"></script>
+  <script type="module" src="./src/app.js?v=0.3.0"></script>
 </body>
 </html>
