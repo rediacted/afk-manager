@@ -152,7 +152,7 @@ window.addEventListener("message", (event) => {
   }
 });
 
-$("openGameButton").addEventListener("click", connectGame);
+$("openGameButton").addEventListener("click", () => { const url = $("clientUrlInput").value.trim(); try { const parsed = new URL(url); if (!["https:", "http:"].includes(parsed.protocol)) throw new Error("Only HTTP(S) URLs are supported."); window.open(parsed.href, "_blank", "noopener,noreferrer"); addChatLine("Opened Eaglercraft in a new tab. The external client is view-only from this dashboard."); } catch { addChatLine("Enter a valid HTTP(S) client URL first."); } });
 $("openNewTabButton").addEventListener("click", () => {
   const originalUrl = "https://eaglercraft-26-2-u1-cdn.u2471966200.workers.dev/eaglercraft-26.2-u1.html?v=u1";
   window.open(originalUrl, "_blank", "noopener,noreferrer");
