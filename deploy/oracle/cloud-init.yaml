@@ -1,0 +1,25 @@
+#cloud-config
+# AFK Manager runner for an Oracle Cloud Always Free Ubuntu VM (22.04 or 24.04).
+# Paste this whole file into:
+#   Instance details -> Show advanced options -> Management -> Initialization script
+#
+# It installs Docker and runs deploy/oracle/start.sh from the public repo.
+# After the VM starts, allow TCP ports 80 and 443 in the OCI VCN security list.
+# The runner is then served with automatic HTTPS at https://<PUBLIC_IP>.sslip.io
+package_update: true
+packages:
+  - git
+  - curl
+  - ca-certificates
+  - openssl
+  - docker.io
+  - docker-compose-v2
+  - iptables-persistent
+
+runcmd:
+  - |
+    mkdir -p /opt/afk-manager
+    if [ ! -d /opt/afk-manager/repo/.git ]; then
+      git clone --depth 1 https://github.com/rediacted/afk-manager.git /opt/afk-manager/repo
+    fi
+    bash /opt/afk-manager/repo/deploy/oracle/start.sh

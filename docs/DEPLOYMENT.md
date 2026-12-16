@@ -7,6 +7,19 @@ AFK Manager has two parts:
 
 Bots stay online after the browser tab closes because the **runner** keeps running. The dashboard can live anywhere; for 24/7 use, host the runner on an always-on machine or service.
 
+## Cheapest always-on hosts (prices checked December 2026)
+
+All always-on hosts below ask for a payment card when you sign up, including the free ones. Prices are in USD and exclude tax.
+
+| Host | Real cost | Why choose it |
+| --- | --- | --- |
+| **Oracle Cloud Always Free** | **$0/month, forever** | Cheapest option. 1 GB AMD micro VM or ARM VM (2 OCPU / 12 GB total allowance, if capacity exists). More setup: create a VM and open two firewall ports. See Option F. |
+| **Fly.io Free plan** | **$0/month within the $5 monthly credit** | Easiest cheap option. One 512 MB Machine + 1 GB disk costs about $3.84/month, covered by the $5 credit. Above $5/month it moves to pay-as-you-go. See Option E. |
+| **Render Starter** | About $7.25/month | No server setup. Uses `render.yaml`. See Option B. |
+| **Google Cloud e2-micro** | About $3.65/month (IPv4 address) | Free VM, but the external IPv4 address is billed and setup is more complex. |
+
+If you want the absolute lowest price and can follow a few VM steps, pick **Oracle Cloud Always Free**. If you want the easiest deploy that is still free within the monthly credit, pick **Fly.io**.
+
 ## Option A — Docker on a VPS (recommended for 24/7)
 
 Any small Linux VPS with Node.js 22+ or Docker works. The runner needs a persistent volume for `data/` so accounts, Microsoft token caches, settings and remembered online bots survive restarts and redeploys.
@@ -72,9 +85,9 @@ The workflow in `.github/workflows/pages.yml` copies only the static dashboard t
 
 1. In the repository's **Settings → Pages**, choose **GitHub Actions** as the source.
 2. Push to `main` or run the workflow manually.
-3. Deploy the runner using Option A or B. Copy its public URL (for example `https://afk-runner.onrender.com`).
-4. On the runner, add the Pages origin to `ALLOWED_ORIGINS`:
-   `ALLOWED_ORIGINS=https://rediacted.github.io`
+3. Deploy the runner using Option A, B, E or F. Copy its public URL (for example `https://afk-runner.onrender.com` or `https://YOUR_APP.fly.dev`).
+4. On the runner, make sure the Pages origin is allowed:
+   `ALLOWED_ORIGINS=https://rediacted.github.io` (Fly.io and the Oracle script below set this for you).
 5. Open the Pages dashboard (`https://rediacted.github.io/afk-manager/`). After signing in, the setup screen asks for the runner URL — paste it and press **Connect runner**. You can also set `RUNNER_URL` in `src/config.js` before deploying Pages, or change it later under **Settings → Runner URL**.
 
 Pages itself is static and cannot keep bots online; the runner does. If the runner is unreachable, the dashboard shows the last known state and keeps reconnecting; bots continue on the runner.
@@ -96,7 +109,72 @@ Limits you should know:
 - When a codespace stops, bots disconnect. When you open the codespace again, the runner starts automatically and bots marked online reconnect. Accounts, servers and Microsoft token caches stay in the codespace's `data/` folder (about 30 days for a stopped codespace).
 - Local preview sign-in is enabled for the private port. Do not make the port public unless you set `AFK_ALLOW_LOCAL_AUTH=0` and use Supabase sign-in.
 
-For a runner that stays online when every device is off, use Option A or B instead.
+For a runner that stays online when every device is off, use Option A, B, E or F instead.
+
+## Option E — Fly.io Free plan (easiest cheap always-on host)
+
+The repository includes `fly.toml`: one always-on `shared-cpu-1x` Machine with 512 MB RAM, a 1 GB persistent volume at `/data`, a health check at `/api/health`, and no auto-stop. Fly's Free plan gives **$5 of usage every month** after you add a payment card. This setup uses about **$3.84/month**, so the credit covers it. If usage passes $5 in a month, the account moves to pay-as-you-go and keeps running.
+
+1. Create a Fly.io account at <https://fly.io/app/sign-up/?plan=free> and add a payment card in **Billing** to unlock the $5 monthly credit.
+2. Install the Fly CLI:
+   ```bash
+   curl -L https://fly.io/install.sh | sh
+   ```
+3. Log in:
+   ```bash
+   fly auth login
+   ```
+4. In the repository folder, edit `fly.toml` if needed:
+   - Change `app` if `afk-manager-runner` is already taken.
+   - Set `primary_region` near your Minecraft server (`iad`, `ewr`, `lhr`, `fra`, `ams`, etc.).
+   - The `YOUR_APP_NAME` and `YOUR_REGION` values in step 5 must exactly match `app` and `primary_region` in `fly.toml`.
+5. Create the app, the volume and the secret, then deploy one Machine:
+   ```bash
+   fly apps create YOUR_APP_NAME
+   fly volumes create afk_data --region YOUR_REGION --size 1 --yes
+   fly secrets set AFK_SECRET="$(openssl rand -hex 32)" -a YOUR_APP_NAME
+   fly deploy --ha=false
+   ```
+   `--ha=false` is important: it keeps one Machine instead of two, so the cost stays under the $5 credit. The explicit `fly volumes create` command reserves the 1 GB volume; `initial_size = "1gb"` in `fly.toml` also lets Fly create it on the first deploy if you skip that command. Create the volume in the same region as `primary_region`.
+6. Check the runner:
+   ```bash
+   curl https://YOUR_APP_NAME.fly.dev/api/health
+   ```
+   Expect `"ok":true`, `"service":"afk-manager-runner"` and `"localAuth":false`. The app has its own HTTPS and WebSocket support, so no domain or reverse proxy is needed.
+7. Connect the GitHub Pages dashboard as described in Option C, or set `RUNNER_URL` in `src/config.js` and push to `main`.
+
+Notes: `ALLOWED_ORIGINS=https://rediacted.github.io` is already set in `fly.toml`. Volume snapshots are enabled by default and their first 10 GB each month are free. Fly is billed by the second while the Machine runs, and the Machine never stops.
+
+## Option F — Oracle Cloud Always Free ($0/month VM)
+
+Oracle Cloud's Always Free tier includes compute VMs that stay free with no end date. A small Ubuntu VM can run the runner with Docker. Sign-up needs a mobile number and a payment card for identity checks; Always Free resources are not charged unless you upgrade your account.
+
+1. Create an account at <https://signup.cloud.oracle.com/>. Pick a **home region** near your Minecraft server, because Always Free compute instances must run there.
+2. In the Oracle Cloud console, create a **Compute instance**:
+   - Image: **Ubuntu 24.04** (or 22.04).
+   - Shape: **VM.Standard.E2.1.Micro** (Always Free, 1 GB RAM), or **VM.Standard.A1.Flex** with 1 OCPU / 6 GB (Always Free ARM allowance, subject to capacity).
+   - Keep **Assign a public IPv4 address** enabled and download or select your SSH key.
+   - Open **Show advanced options → Management → Initialization script** (cloud-init) and paste the complete contents of [`deploy/oracle/cloud-init.yaml`](../deploy/oracle/cloud-init.yaml).
+3. After the instance is running, open its subnet's **Default Security List** (or its network security group) and add two **Ingress** rules so the dashboard and HTTPS certificate work:
+   - Source `0.0.0.0/0`, protocol **TCP**, destination port **80**.
+   - Source `0.0.0.0/0`, protocol **TCP**, destination port **443**.
+4. Wait 3–8 minutes for the first Docker build. Then check:
+   ```bash
+   curl https://YOUR_PUBLIC_IP.sslip.io/api/health
+   ```
+   For example, if your VM's public IP is `203.0.113.5`, use `https://203.0.113.5.sslip.io`. Expect `"ok":true`, `"service":"afk-manager-runner"` and `"localAuth":false`. The cloud-init script installs Docker, starts the runner on `127.0.0.1:3000`, starts Caddy for automatic HTTPS, sets `ALLOWED_ORIGINS=https://rediacted.github.io`, and creates a random `AFK_SECRET`.
+5. Connect the GitHub Pages dashboard as described in Option C, using `https://YOUR_PUBLIC_IP.sslip.io` as the runner URL. You can also open **Settings → Runner URL** in the dashboard, or set `RUNNER_URL` in `src/config.js` and push to `main`.
+
+The cloud-init file is small because it only installs Docker and runs the files in [`deploy/oracle/`](../deploy/oracle/): `start.sh` (firewall, swap, `.env` and first start), `compose.yaml` (runner + Caddy) and `Caddyfile`.
+
+If the health check does not respond after a few minutes, connect with `ssh ubuntu@YOUR_PUBLIC_IP` and check:
+
+```bash
+sudo cat /var/log/afk-start.log
+cd /opt/afk-manager && sudo docker compose logs --tail=50
+```
+
+The usual cause is that ports 80/443 are still blocked in the OCI security list or in the VM firewall. Caddy retries the HTTPS certificate automatically once the ports are reachable.
 
 ## Supabase setup
 

@@ -1,0 +1,30 @@
+name: afk-manager
+
+services:
+  runner:
+    build: ../..
+    restart: unless-stopped
+    network_mode: host
+    env_file: ../../.env
+    environment:
+      HOST: 127.0.0.1
+      DATA_DIR: /app/data
+    volumes:
+      - afk-data:/app/data
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      - runner
+    environment:
+      RUNNER_HOSTNAME: ${RUNNER_HOSTNAME}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  afk-data:
+  caddy-data:
+  caddy-config:

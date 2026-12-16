@@ -17,7 +17,7 @@ A cloud Minecraft AFK client with a dark, purple dashboard inspired by afkclient
 - **SOCKS5 proxies for Java.** Username/password support; passwords are encrypted at rest with AES-256-GCM.
 - **Desired-online resume.** After a runner restart, bots that should be online reconnect automatically.
 - **Savable dashboard login.** Supabase email/password auth on the runner; local preview mode for development.
-- **Deployment ready.** Dockerfile, Render Blueprint (`render.yaml`) and a static GitHub Pages workflow for the dashboard.
+- **Deployment ready.** Dockerfile, Render Blueprint (`render.yaml`), Fly.io config (`fly.toml`), Oracle Cloud Always Free cloud-init (`deploy/oracle/`), an auto-starting GitHub Codespaces dev container, and a static GitHub Pages workflow for the dashboard.
 
 ## How it works
 
@@ -80,7 +80,8 @@ Public browser settings live in `src/config.js`: `SUPABASE_URL`, `SUPABASE_PUBLI
 
 Keeping bots online when every device is off requires an always-on host for the runner. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for step-by-step instructions.
 
-- **Docker or VPS (recommended):** build the included `Dockerfile`, mount a persistent volume at `/app/data`, and restart automatically. `docker run -d --restart unless-stopped -p 3000:3000 -v afk-data:/app/data --env-file .env afk-manager`.
+- **Cheapest hosts:** [Fly.io Free plan](docs/DEPLOYMENT.md#option-e--flyio-free-plan-easiest-cheap-always-on-host) uses the included `fly.toml` (about $3.84/month for a 512 MB Machine and 1 GB disk, covered by the $5 monthly credit with a card). [Oracle Cloud Always Free](docs/DEPLOYMENT.md#option-f--oracle-cloud-always-free-0month-vm) is $0/month with `deploy/oracle/cloud-init.yaml` (needs a card for sign-up and two open firewall ports).
+- **Docker or VPS:** build the included `Dockerfile`, mount a persistent volume at `/app/data`, and restart automatically. `docker run -d --restart unless-stopped -p 3000:3000 -v afk-data:/app/data --env-file .env afk-manager`.
 - **Render Blueprint:** `render.yaml` provisions a Docker web service with a 1 GB persistent disk mounted at `/var/data`. Always-on service + disk requires Render's **Starter** plan (paid); the free tier sleeps after inactivity and does not keep a disk. Set `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `ALLOWED_ORIGINS` in the Render dashboard.
 - **GitHub Pages dashboard only:** the included workflow deploys the landing page and dashboard to GitHub Pages. Pages cannot host Node.js, so enter your runner URL in **Settings → Runner URL** (or set `RUNNER_URL` in `src/config.js`). Add `https://rediacted.github.io` to the runner's `ALLOWED_ORIGINS`.
 - **GitHub Codespaces (free, temporary):** the included `.devcontainer` installs dependencies and starts the runner automatically on port `3000`. Open the forwarded private URL and use local preview. Codespaces stops after 30 minutes idle by default (adjustable up to 240 minutes), stops after 12 hours at most, and has a limited monthly free quota; bots disconnect when it stops and reconnect when you open it again.
@@ -115,6 +116,8 @@ test/runner.test.js      End-to-end runner integration test
 docs/                    Deployment and first-run guides
 .devcontainer/           GitHub Codespaces runner (Node 22, auto-start, port 3000)
 Dockerfile, render.yaml  Always-on deployment files
+fly.toml                 Fly.io Free plan config (always-on Machine + 1 GB volume)
+deploy/oracle/           Oracle Cloud Always Free cloud-init script
 ```
 
 ## Limitations
