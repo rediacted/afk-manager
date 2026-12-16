@@ -1,4 +1,4 @@
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js?v=0.1.4";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js?v=0.2.0";
 
 const $ = (id) => document.getElementById(id);
 const frame = $("gameFrame");
@@ -10,7 +10,7 @@ let connected = false;
 let bridgeReady = false;
 let afkRunning = false;
 let loadingGame = false;
-let bridgeTimeout = null;
+let bridgeTimeout = null;\nlet currentUser = null;
 
 function setAuthMessage(message, kind = "") {
   $("authMessage").textContent = message;
@@ -227,3 +227,130 @@ if (SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_PROJECT"
 } else {
   setAuthMessage("Setup required: add your Supabase URL and publishable key to src/config.js.", "error");
 }
+
+
+// AFK Manager account and server profiles. These records never contain login credentials.
+const editionLabel = (value) => ({ eaglercraft: "Eaglercraft", java: "Java Edition", bedrock: "Bedrock" }[value] || value);
+const safeText = (value) => String(value ?? "");
+function renderRecords(target, rows, kind) {
+  const list = $(target);
+  list.replaceChildren();
+  if (!rows?.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty-record";
+    empty.textContent = kind === "account" ? "No saved profiles yet." : "No saved servers yet.";
+    list.appendChild(empty);
+    return;
+  }
+  for (const row of rows) {
+    const card = document.createElement("div");
+    card.className = "record-card";
+    const main = document.createElement("div");
+    main.className = "record-main";
+    const title = document.createElement("strong");
+    title.textContent = kind === "account" ? row.display_name : row.name;
+    const detail = document.createElement("span");
+    detail.textContent = kind === "account"
+      ? editionLabel(row.edition) + (row.notes ? " · " + row.notes : "")
+      : editionLabel(row.edition) + " · " + row.address + (row.port ? ":" + row.port : "") + " · " + (row.version || "Auto");
+    main.append(title, detail);
+    const actions = document.createElement("div");
+    actions.className = "record-actions";
+    const remove = document.createElement("button");
+    remove.className = "small-delete";
+    remove.type = "button";
+    remove.textContent = "Delete";
+    remove.addEventListener("click", () => deleteRecord(kind, row.id));
+    actions.append(remove);
+    card.append(main, actions);
+    list.append(card);
+  }
+}
+async function recordActivity(message, eventType = "dashboard") {
+  if (!supabase || !currentUser?.id) return;
+  await supabase.from("afk_activity").insert({ user_id: currentUser.id, event_type: eventType, message });
+}
+async function loadManagerData() {
+  if (!supabase || !currentUser?.id) return;
+  const [accounts, servers, activity] = await Promise.all([
+    supabase.from("afk_accounts").select("id,display_name,edition,notes,created_at").order("created_at", { ascending: false }),
+    supabase.from("afk_servers").select("id,name,address,port,edition,version,created_at").order("created_at", { ascending: false }),
+    supabase.from("afk_activity").select("id,message,created_at").order("created_at", { ascending: false }).limit(12)
+  ]);
+  if (accounts.error || servers.error || activity.error) {
+    addChatLine("Could not load saved profiles: " + (accounts.error || servers.error || activity.error).message);
+    return;
+  }
+  renderRecords("accountList", accounts.data, "account");
+  renderRecords("serverList", servers.data, "server");
+  $("accountCount").textContent = String(accounts.data.length);
+  $("serverCount").textContent = String(servers.data.length);
+  const activityList = $("activityList");
+  activityList.replaceChildren();
+  if (!activity.data.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty-record";
+    empty.textContent = "No recent activity yet.";
+    activityList.append(empty);
+  } else {
+    for (const item of activity.data) {
+      const line = document.createElement("div");
+      line.className = "activity-item";
+      const message = document.createElement("span");
+      message.textContent = item.message;
+      const date = document.createElement("span");
+      date.textContent = new Date(item.created_at).toLocaleString();
+      line.append(message, date);
+      activityList.append(line);
+    }
+  }
+}
+async function deleteRecord(kind, id) {
+  if (!supabase || !currentUser?.id) return;
+  const table = kind === "account" ? "afk_accounts" : "afk_servers";
+  const { error } = await supabase.from(table).delete().eq("id", id);
+  if (error) return addChatLine("Could not delete record: " + error.message);
+  await recordActivity((kind === "account" ? "Deleted a game profile" : "Deleted a server profile"), "delete");
+  await loadManagerData();
+}
+$("accountForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!supabase || !currentUser?.id) return;
+  const button = event.submitter;
+  button.disabled = true;
+  const record = {
+    user_id: currentUser.id,
+    display_name: $("accountName").value.trim(),
+    edition: $("accountEdition").value,
+    notes: $("accountNotes").value.trim()
+  };
+  const { error } = await supabase.from("afk_accounts").insert(record);
+  button.disabled = false;
+  if (error) return addChatLine("Could not save profile: " + error.message);
+  event.target.reset();
+  await recordActivity("Saved game profile: " + record.display_name, "account");
+  await loadManagerData();
+});
+$("serverForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!supabase || !currentUser?.id) return;
+  const button = event.submitter;
+  button.disabled = true;
+  const portValue = $("serverPort").value.trim();
+  const record = {
+    user_id: currentUser.id,
+    name: $("serverName").value.trim(),
+    address: $("serverAddress").value.trim(),
+    port: portValue ? Number(portValue) : null,
+    edition: $("serverEdition").value,
+    version: $("serverVersion").value.trim() || "Auto"
+  };
+  const { error } = await supabase.from("afk_servers").insert(record);
+  button.disabled = false;
+  if (error) return addChatLine("Could not save server: " + error.message);
+  event.target.reset();
+  $("serverVersion").value = "Auto";
+  await recordActivity("Saved server profile: " + record.name, "server");
+  await loadManagerData();
+});
+$("refreshRecordsButton").addEventListener("click", loadManagerData);
