@@ -5,6 +5,7 @@
 export const SUPABASE_URL = "https://luckkaurfnawrqukvvtz.supabase.co";
 export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ji2NRUqcga__Z79GzrkynQ_wj6e-VNR";
 
-// Optional: URL of your always-on cloud runner (for example https://afk-runner.onrender.com).
-// Leave empty to use the same origin that serves this page. Users can also set it in Settings.
+// URL of your always-on cloud runner. This repository points at the Fly.io runner
+// https://afk-manager.fly.dev. Change it for your own runner, or leave it empty to use
+// the same origin that serves this page. Users can also override it in Settings.
 export const RUNNER_URL = "https://afk-manager.fly.dev";

@@ -115,6 +115,8 @@ For a runner that stays online when every device is off, use Option A, B, E or F
 
 The repository includes `fly.toml`: one always-on `shared-cpu-1x` Machine with 512 MB RAM, a 1 GB persistent volume at `/data`, a health check at `/api/health`, and no auto-stop. Fly's Free plan gives **$5 of usage every month** after you add a payment card. This setup uses about **$3.84/month**, so the credit covers it. If usage passes $5 in a month, the account moves to pay-as-you-go and keeps running.
 
+**Add a card before you rely on it.** Without a card, Fly gives a one-time $1 trial credit for 7 days and stops every Machine after 5 minutes of running.
+
 1. Create a Fly.io account at <https://fly.io/app/sign-up/?plan=free> and add a payment card in **Billing** to unlock the $5 monthly credit.
 2. Install the Fly CLI:
    ```bash
@@ -125,7 +127,7 @@ The repository includes `fly.toml`: one always-on `shared-cpu-1x` Machine with 5
    fly auth login
    ```
 4. In the repository folder, edit `fly.toml` if needed:
-   - Change `app` if `afk-manager-runner` is already taken.
+   - This repository's `fly.toml` uses `app = "afk-manager"`. If that name is already taken on Fly.io, change it to a unique name.
    - Set `primary_region` near your Minecraft server (`iad`, `ewr`, `lhr`, `fra`, `ams`, etc.).
    - The `YOUR_APP_NAME` and `YOUR_REGION` values in step 5 must exactly match `app` and `primary_region` in `fly.toml`.
 5. Create the app, the volume and the secret, then deploy one Machine:
@@ -141,9 +143,9 @@ The repository includes `fly.toml`: one always-on `shared-cpu-1x` Machine with 5
    curl https://YOUR_APP_NAME.fly.dev/api/health
    ```
    Expect `"ok":true`, `"service":"afk-manager-runner"` and `"localAuth":false`. The app has its own HTTPS and WebSocket support, so no domain or reverse proxy is needed.
-7. Connect the GitHub Pages dashboard as described in Option C, or set `RUNNER_URL` in `src/config.js` and push to `main`.
+7. Connect the GitHub Pages dashboard as described in Option C, or set `RUNNER_URL` in `src/config.js` and push to `main`. This repository is currently connected to `https://afk-manager.fly.dev`; change it if your app has a different name.
 
-Notes: `ALLOWED_ORIGINS=https://rediacted.github.io` is already set in `fly.toml`. Volume snapshots are enabled by default and their first 10 GB each month are free. Fly is billed by the second while the Machine runs, and the Machine never stops.
+Notes: `ALLOWED_ORIGINS=https://rediacted.github.io` is already set in `fly.toml`. Volume snapshots are enabled by default and their first 10 GB each month are free. Fly is billed by the second while the Machine runs. With a card on file the Machine never stops; without one, the trial limit stops it after 5 minutes.
 
 ## Option F — Oracle Cloud Always Free ($0/month VM)
 
