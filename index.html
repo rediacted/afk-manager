@@ -84,9 +84,9 @@
       <div class="dashboard-grid">
         <section class="panel setup-panel">
           <div class="panel-heading"><div><p class="eyebrow">01 / SETUP</p><h2>Game connection</h2></div><span class="step-number">01</span></div>
-          <label>AFK-enabled same-site client URL<input id="clientUrlInput" type="text" value="./game/highsix-client-26.2.html" spellcheck="false"></label>
-          <p class="hint">The integrated HighSix client is served from this site and includes the AFK bridge. The original Workers-hosted Eaglercraft page remains available in a separate tab for view-only play.</p>
-          <div class="button-row"><button id="openGameButton" class="primary-button" type="button">Open AFK-enabled Eaglercraft 26.2</button><button id="openNewTabButton" class="ghost-button" type="button">Open original client (view only)</button><button id="reloadGameButton" class="ghost-button" type="button" disabled>Reload</button></div>
+          <label>Eaglercraft client URL<input id="clientUrlInput" type="text" value="https://eaglercraft-26-2-u1-cdn.u2471966200.workers.dev/eaglercraft-26.2-u1.html?v=u1" spellcheck="false"></label>
+          <p class="hint">The original Eaglercraft client opens in a separate tab. AFK bridge controls will be available once the integrated HighSix build is deployed.</p>
+          <div class="button-row"><button id="openGameButton" class="primary-button" type="button">Open Eaglercraft 26.2</button><button id="openNewTabButton" class="ghost-button" type="button">Open original client (view only)</button><button id="reloadGameButton" class="ghost-button" type="button" disabled>Reload</button></div>
           <div class="connection-line"><span class="label-muted">BRIDGE</span><span id="bridgeStatus" class="state-wait">Waiting for game…</span></div>
         </section>
         <section class="panel afk-panel">
