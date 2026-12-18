@@ -181,11 +181,18 @@ The usual cause is that ports 80/443 are still blocked in the OCI security list 
 
 ## Option G — Railway Free plan (no payment card)
 
-The repository's live runner uses Railway: <https://afk-manager-runner-production.up.railway.app>. Railway's Free plan costs $0 and needs no payment card. It includes $5 of usage each month, 1 project with up to 3 services, up to 0.5 GB RAM and 1 vCPU per service, and one 0.5 GB volume. New accounts also get a 30-day trial with $5 of credit and no sleeping.
+The repository's live runner uses Railway: <https://afk-manager-runner-production.up.railway.app>. Railway needs no payment card. It has two stages:
 
-Free services sleep after 5–10 minutes without outbound traffic. A bot that holds a Minecraft connection sends traffic, so it keeps the service awake. When no bot is online, the runner can sleep and the next request wakes it (the first request can take a few seconds). When the $5 is used, the service stops until the next month; check usage in the Railway dashboard.
+- **Trial (first 30 days):** one-time $5 of credit, up to 1 GB RAM, no sleeping. New accounts start here. This repository's workspace is on the Trial.
+- **Free plan:** $5 of credit every month, 1 project with up to 3 services, up to 0.5 GB RAM and 1 vCPU per service, one 0.5 GB volume, and a free `*.up.railway.app` domain.
 
-Railway charges $10 per GB of RAM a month, $20 per vCPU a month, $0.15 per GB of volume a month, and $0.05 per GB of outbound traffic. It bills by the minute while the service is awake. A small number of bots usually fits in the $5 credit, but many bots can use it early. The service has 0.5 GB RAM, so set `MAX_ACTIVE_CONNECTIONS` to a small number if needed.
+**Switch to Free before the Trial ends.** Railway does not move Trial accounts to Free by themselves. After 30 days pass, or when the Trial credit is spent, the services stop. Go to <https://railway.com/workspace/plans>, choose **Downgrade to Free** (or upgrade to Hobby), then redeploy (`railway redeploy` or `railway up --detach`). Railway deletes volumes made by Trial accounts 30 days after the Trial credit expires, so switch before then. If you need the saved accounts and settings, keep a copy of `/data/runner.json` and `/data/auth/`.
+
+On the Free plan, services sleep after 5–10 minutes without outbound traffic. A bot that holds a Minecraft connection sends traffic, so it keeps the service awake. When no bot is online, the runner can sleep and the next request wakes it. The first request after sleep can be slow or return a 502; reload or wait a few seconds. The dashboard retries automatically. When the $5 is used, the service stops until the next month; check usage in the Railway dashboard.
+
+Railway charges $10 per GB of RAM a month, $20 per vCPU a month, $0.15 per GB of volume a month, and $0.05 per GB of outbound traffic. It bills by the minute while the service is awake. A small number of bots usually fits in the $5 credit, but many bots can use it early. The service has 0.5 GB RAM. This repository sets `MAX_ACTIVE_CONNECTIONS=4` on the live runner to keep memory and usage low. Raise or lower it in the service variables if you need more or fewer bots.
+
+Limited Trial and Free accounts without a paid subscription have some outbound port limits (mostly mail, SSH and proxy ports). In a test from the live runner, Java Minecraft port `25565`, Bedrock UDP port `19132` and HTTPS `443` all worked. If a connection fails, try verification at <https://railway.com/verify> (connect GitHub) or use the Hobby plan.
 
 Steps with the CLI:
 
@@ -210,6 +217,7 @@ Steps with the CLI:
      AFK_ALLOW_LOCAL_AUTH=0 \
      ALLOWED_ORIGINS=https://rediacted.github.io \
      RAILWAY_RUN_UID=0 \
+     MAX_ACTIVE_CONNECTIONS=4 \
      --skip-deploys
    openssl rand -hex 32 | railway variable set AFK_SECRET --stdin --skip-deploys
    ```
@@ -224,7 +232,7 @@ Steps with the CLI:
    curl https://YOUR-SERVICE.up.railway.app/api/health
    railway logs -n 50
    ```
-   Expect `"ok":true`, `"service":"afk-manager-runner"` and `"localAuth":false`. The volume is mounted at `/data`, so accounts, settings, chat history and Microsoft token caches stay there across restarts and deploys.
+   Expect `"ok":true`, `"service":"afk-manager-runner"` and `"localAuth":false`. The volume is mounted at `/data`, so accounts, settings, chat history and Microsoft token caches stay there across restarts and deploys. In the service settings, set the healthcheck path to `/api/health` so Railway waits for the app during future deploys.
 6. Connect the GitHub Pages dashboard as described in Option C, or set `RUNNER_URL` in `src/config.js` and push to `main`. This repository is currently connected to `https://afk-manager-runner-production.up.railway.app`.
 
 You can also deploy from the Railway dashboard: choose **New Project → Deploy from GitHub repo**, add a volume at `/data`, and set the same variables. Railway builds the included `Dockerfile`. Do not add a Docker `VOLUME` line to the Dockerfile; Railway rejects it and uses Railway volumes instead.

@@ -16,6 +16,6 @@ USER node
 ENV PORT=3000
 ENV DATA_DIR=/app/data
 EXPOSE 3000
-# Do not add a Docker VOLUME line: Railway rejects it. Railway volumes mount at /data.
+# Do not add a Docker VOLUME line: Railway rejects it; mount a Railway volume instead.
 
 CMD ["node", "server/index.js"]
