@@ -1,4 +1,4 @@
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, RUNNER_URL } from "./config.js?v=0.4.1";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, RUNNER_URL } from "./config.js?v=0.4.2";
 
 /* ==========================================================================
    AFK Manager — dashboard controller

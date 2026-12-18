@@ -5,7 +5,8 @@
 export const SUPABASE_URL = "https://luckkaurfnawrqukvvtz.supabase.co";
 export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ji2NRUqcga__Z79GzrkynQ_wj6e-VNR";
 
-// URL of your always-on cloud runner. This repository points at the Fly.io runner
-// https://afk-manager.fly.dev. Change it for your own runner, or leave it empty to use
-// the same origin that serves this page. Users can also override it in Settings.
-export const RUNNER_URL = "https://afk-manager.fly.dev";
+// URL of your always-on cloud runner. This repository points at the Railway runner
+// https://afk-manager-runner-production.up.railway.app. Change it for your own runner,
+// or leave it empty to use the same origin that serves this page. Users can also
+// override it in Settings.
+export const RUNNER_URL = "https://afk-manager-runner-production.up.railway.app";

@@ -9,16 +9,17 @@ Bots stay online after the browser tab closes because the **runner** keeps runni
 
 ## Cheapest always-on hosts (prices checked December 2026)
 
-All always-on hosts below ask for a payment card when you sign up, including the free ones. Prices are in USD and exclude tax.
+Prices are in USD and exclude tax. Railway's Free plan needs **no payment card**. Oracle Cloud, Fly.io and Render ask for a card when you sign up.
 
-| Host | Real cost | Why choose it |
-| --- | --- | --- |
-| **Oracle Cloud Always Free** | **$0/month, forever** | Cheapest option. 1 GB AMD micro VM or ARM VM (2 OCPU / 12 GB total allowance, if capacity exists). More setup: create a VM and open two firewall ports. See Option F. |
-| **Fly.io Free plan** | **$0/month within the $5 monthly credit** | Easiest cheap option. One 512 MB Machine + 1 GB disk costs about $3.84/month, covered by the $5 credit. Above $5/month it moves to pay-as-you-go. See Option E. |
-| **Render Starter** | About $7.25/month | No server setup. Uses `render.yaml`. See Option B. |
-| **Google Cloud e2-micro** | About $3.65/month (IPv4 address) | Free VM, but the external IPv4 address is billed and setup is more complex. |
+| Host | Real cost | Card needed | Why choose it |
+| --- | --- | --- | --- |
+| **Railway Free plan** | **$0/month within the $5 monthly credit** | No | Easiest no-card option. 0.5 GB RAM and a 0.5 GB disk at `/data`. Connected bots keep the service awake. See Option G. |
+| **Oracle Cloud Always Free** | **$0/month, forever** | Yes, for sign-up | Lowest long-term cost. 1 GB AMD micro VM or ARM VM (2 OCPU / 12 GB total allowance, if capacity exists). More setup: create a VM and open two firewall ports. See Option F. |
+| **Fly.io Free plan** | **$0/month within the $5 monthly credit** | Yes | One 512 MB Machine + 1 GB disk costs about $3.84/month, covered by the $5 credit. Above $5/month it moves to pay-as-you-go. See Option E. |
+| **Render Starter** | About $7.25/month | Yes | No server setup. Uses `render.yaml`. See Option B. |
+| **Google Cloud e2-micro** | About $3.65/month (IPv4 address) | Yes | Free VM, but the external IPv4 address is billed and setup is more complex. |
 
-If you want the absolute lowest price and can follow a few VM steps, pick **Oracle Cloud Always Free**. If you want the easiest deploy that is still free within the monthly credit, pick **Fly.io**.
+If you have no payment card, pick **Railway Free plan** (Option G). If you can add a card and want $0/month forever, pick **Oracle Cloud Always Free** (Option F). If you want the easiest card-based deploy that stays inside a monthly credit, pick **Fly.io** (Option E).
 
 ## Option A — Docker on a VPS (recommended for 24/7)
 
@@ -85,9 +86,9 @@ The workflow in `.github/workflows/pages.yml` copies only the static dashboard t
 
 1. In the repository's **Settings → Pages**, choose **GitHub Actions** as the source.
 2. Push to `main` or run the workflow manually.
-3. Deploy the runner using Option A, B, E or F. Copy its public URL (for example `https://afk-runner.onrender.com` or `https://YOUR_APP.fly.dev`).
+3. Deploy the runner using Option A, B, E, F or G. Copy its public URL (for example `https://afk-manager-runner-production.up.railway.app` or `https://YOUR_APP.fly.dev`).
 4. On the runner, make sure the Pages origin is allowed:
-   `ALLOWED_ORIGINS=https://rediacted.github.io` (Fly.io and the Oracle script below set this for you).
+   `ALLOWED_ORIGINS=https://rediacted.github.io` (the Railway, Fly.io and Oracle setups below set this for you).
 5. Open the Pages dashboard (`https://rediacted.github.io/afk-manager/`). After signing in, the setup screen asks for the runner URL — paste it and press **Connect runner**. You can also set `RUNNER_URL` in `src/config.js` before deploying Pages, or change it later under **Settings → Runner URL**.
 
 Pages itself is static and cannot keep bots online; the runner does. If the runner is unreachable, the dashboard shows the last known state and keeps reconnecting; bots continue on the runner.
@@ -109,7 +110,7 @@ Limits you should know:
 - When a codespace stops, bots disconnect. When you open the codespace again, the runner starts automatically and bots marked online reconnect. Accounts, servers and Microsoft token caches stay in the codespace's `data/` folder (about 30 days for a stopped codespace).
 - Local preview sign-in is enabled for the private port. Do not make the port public unless you set `AFK_ALLOW_LOCAL_AUTH=0` and use Supabase sign-in.
 
-For a runner that stays online when every device is off, use Option A, B, E or F instead.
+For a runner that stays online when every device is off, use Option A, B, E, F or G instead.
 
 ## Option E — Fly.io Free plan (easiest cheap always-on host)
 
@@ -143,7 +144,7 @@ The repository includes `fly.toml`: one always-on `shared-cpu-1x` Machine with 5
    curl https://YOUR_APP_NAME.fly.dev/api/health
    ```
    Expect `"ok":true`, `"service":"afk-manager-runner"` and `"localAuth":false`. The app has its own HTTPS and WebSocket support, so no domain or reverse proxy is needed.
-7. Connect the GitHub Pages dashboard as described in Option C, or set `RUNNER_URL` in `src/config.js` and push to `main`. This repository is currently connected to `https://afk-manager.fly.dev`; change it if your app has a different name.
+7. Connect the GitHub Pages dashboard as described in Option C, or set `RUNNER_URL` in `src/config.js` and push to `main`. This repository's dashboard is connected to the Railway runner instead. If you deploy your own Fly app, set `RUNNER_URL` to your Fly URL.
 
 Notes: `ALLOWED_ORIGINS=https://rediacted.github.io` is already set in `fly.toml`. Volume snapshots are enabled by default and their first 10 GB each month are free. Fly is billed by the second while the Machine runs. With a card on file the Machine never stops; without one, the trial limit stops it after 5 minutes.
 
@@ -177,6 +178,62 @@ cd /opt/afk-manager && sudo docker compose logs --tail=50
 ```
 
 The usual cause is that ports 80/443 are still blocked in the OCI security list or in the VM firewall. Caddy retries the HTTPS certificate automatically once the ports are reachable.
+
+## Option G — Railway Free plan (no payment card)
+
+The repository's live runner uses Railway: <https://afk-manager-runner-production.up.railway.app>. Railway's Free plan costs $0 and needs no payment card. It includes $5 of usage each month, 1 project with up to 3 services, up to 0.5 GB RAM and 1 vCPU per service, and one 0.5 GB volume. New accounts also get a 30-day trial with $5 of credit and no sleeping.
+
+Free services sleep after 5–10 minutes without outbound traffic. A bot that holds a Minecraft connection sends traffic, so it keeps the service awake. When no bot is online, the runner can sleep and the next request wakes it (the first request can take a few seconds). When the $5 is used, the service stops until the next month; check usage in the Railway dashboard.
+
+Railway charges $10 per GB of RAM a month, $20 per vCPU a month, $0.15 per GB of volume a month, and $0.05 per GB of outbound traffic. It bills by the minute while the service is awake. A small number of bots usually fits in the $5 credit, but many bots can use it early. The service has 0.5 GB RAM, so set `MAX_ACTIVE_CONNECTIONS` to a small number if needed.
+
+Steps with the CLI:
+
+1. Install the Railway CLI and log in. The login shows a code to enter at <https://railway.com/activate>:
+   ```bash
+   curl -fsSL cli.new | sh
+   export PATH="$HOME/.railway/bin:$PATH"
+   railway login --browserless
+   ```
+2. Create the project, the service and the volume:
+   ```bash
+   railway init --name afk-manager
+   railway add --service afk-manager-runner
+   railway volume add --mount-path /data
+   ```
+3. Set the service variables. `RAILWAY_RUN_UID=0` lets the container write to the volume: Railway mounts volumes as `root`, and the Docker image runs as `node`.
+   ```bash
+   railway variable set \
+     NODE_ENV=production \
+     PORT=3000 \
+     DATA_DIR=/data \
+     AFK_ALLOW_LOCAL_AUTH=0 \
+     ALLOWED_ORIGINS=https://rediacted.github.io \
+     RAILWAY_RUN_UID=0 \
+     --skip-deploys
+   openssl rand -hex 32 | railway variable set AFK_SECRET --stdin --skip-deploys
+   ```
+4. Make the public domain and deploy:
+   ```bash
+   railway domain --port 3000
+   railway up --detach
+   ```
+   `railway domain` prints the URL (for example `https://YOUR-SERVICE.up.railway.app`). Keep the target port at `3000` to match `PORT=3000` and the Dockerfile.
+5. Check the runner and the logs:
+   ```bash
+   curl https://YOUR-SERVICE.up.railway.app/api/health
+   railway logs -n 50
+   ```
+   Expect `"ok":true`, `"service":"afk-manager-runner"` and `"localAuth":false`. The volume is mounted at `/data`, so accounts, settings, chat history and Microsoft token caches stay there across restarts and deploys.
+6. Connect the GitHub Pages dashboard as described in Option C, or set `RUNNER_URL` in `src/config.js` and push to `main`. This repository is currently connected to `https://afk-manager-runner-production.up.railway.app`.
+
+You can also deploy from the Railway dashboard: choose **New Project → Deploy from GitHub repo**, add a volume at `/data`, and set the same variables. Railway builds the included `Dockerfile`. Do not add a Docker `VOLUME` line to the Dockerfile; Railway rejects it and uses Railway volumes instead.
+
+Notes:
+
+- Railway gives a free `*.up.railway.app` domain. Custom domains and cron jobs need the paid Hobby plan ($5/month).
+- The Free plan is enough for one runner and a few bots. Check **Usage** in the Railway dashboard to see the credit left.
+- To deploy from GitHub on each push after the first CLI deploy, connect the repo: `railway service source connect --repo OWNER/REPO --branch main --service afk-manager-runner`.
 
 ## Supabase setup
 

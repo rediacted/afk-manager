@@ -17,7 +17,7 @@ A cloud Minecraft AFK client with a dark, purple dashboard inspired by afkclient
 - **SOCKS5 proxies for Java.** Username/password support; passwords are encrypted at rest with AES-256-GCM.
 - **Desired-online resume.** After a runner restart, bots that should be online reconnect automatically.
 - **Savable dashboard login.** Supabase email/password auth on the runner; local preview mode for development.
-- **Deployment ready.** Dockerfile, Render Blueprint (`render.yaml`), Fly.io config (`fly.toml`), Oracle Cloud Always Free cloud-init (`deploy/oracle/`), an auto-starting GitHub Codespaces dev container, and a static GitHub Pages workflow for the dashboard.
+- **Deployment ready.** Railway Free plan (no card), Dockerfile, Render Blueprint (`render.yaml`), Fly.io config (`fly.toml`), Oracle Cloud Always Free cloud-init (`deploy/oracle/`), an auto-starting GitHub Codespaces dev container, and a static GitHub Pages workflow for the dashboard.
 
 ## How it works
 
@@ -80,7 +80,8 @@ Public browser settings live in `src/config.js`: `SUPABASE_URL`, `SUPABASE_PUBLI
 
 Keeping bots online when every device is off requires an always-on host for the runner. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for step-by-step instructions.
 
-- **Cheapest hosts:** [Fly.io Free plan](docs/DEPLOYMENT.md#option-e--flyio-free-plan-easiest-cheap-always-on-host) uses the included `fly.toml` (about $3.84/month for a 512 MB Machine and 1 GB disk, covered by the $5 monthly credit with a card). [Oracle Cloud Always Free](docs/DEPLOYMENT.md#option-f--oracle-cloud-always-free-0month-vm) is $0/month with `deploy/oracle/cloud-init.yaml` (needs a card for sign-up and two open firewall ports).
+- **No payment card?** Use the [Railway Free plan](docs/DEPLOYMENT.md#option-g--railway-free-plan-no-payment-card). It costs $0 within the $5 monthly credit, needs no card, and uses the included `Dockerfile` with a 0.5 GB volume at `/data`. Connected bots keep the service awake. This repository's runner runs at `https://afk-manager-runner-production.up.railway.app`, and the GitHub Pages dashboard connects to it.
+- **Other cheap hosts:** [Fly.io Free plan](docs/DEPLOYMENT.md#option-e--flyio-free-plan-easiest-cheap-always-on-host) uses the included `fly.toml` (about $3.84/month for a 512 MB Machine and 1 GB disk, covered by the $5 monthly credit with a card). [Oracle Cloud Always Free](docs/DEPLOYMENT.md#option-f--oracle-cloud-always-free-0month-vm) is $0/month with `deploy/oracle/cloud-init.yaml` (needs a card for sign-up and two open firewall ports).
 - **Docker or VPS:** build the included `Dockerfile`, mount a persistent volume at `/app/data`, and restart automatically. `docker run -d --restart unless-stopped -p 3000:3000 -v afk-data:/app/data --env-file .env afk-manager`.
 - **Render Blueprint:** `render.yaml` provisions a Docker web service with a 1 GB persistent disk mounted at `/var/data`. Always-on service + disk requires Render's **Starter** plan (paid); the free tier sleeps after inactivity and does not keep a disk. Set `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `ALLOWED_ORIGINS` in the Render dashboard.
 - **GitHub Pages dashboard only:** the included workflow deploys the landing page and dashboard to GitHub Pages. Pages cannot host Node.js, so enter your runner URL in **Settings → Runner URL** (or set `RUNNER_URL` in `src/config.js`). Add `https://rediacted.github.io` to the runner's `ALLOWED_ORIGINS`.
@@ -115,14 +116,14 @@ server/
 test/runner.test.js      End-to-end runner integration test
 docs/                    Deployment and first-run guides
 .devcontainer/           GitHub Codespaces runner (Node 22, auto-start, port 3000)
-Dockerfile, render.yaml  Always-on deployment files
+Dockerfile, render.yaml  Always-on deployment files (Railway uses the Dockerfile + a /data volume)
 fly.toml                 Fly.io Free plan config (always-on Machine + 1 GB volume)
 deploy/oracle/           Oracle Cloud Always Free cloud-init script
 ```
 
 ## Limitations
 
-- The runner must stay awake. Free hosting tiers that sleep or wipe disks are not suitable for 24/7 AFK sessions.
+- The runner must stay awake. Hosting tiers that sleep while a bot is connected or wipe their disk are not suitable for 24/7 AFK sessions. On Railway's Free plan, a connected bot keeps the service awake; without bots, it can sleep and wake on the next request.
 - The automated test covers Java 1.20.4 end-to-end. Bedrock uses `bedrock-protocol` and is tested at the transport/join level, but full in-game Bedrock spawning has not been verified against a live third-party server. Microsoft device-code sign-in requires a real Microsoft account that owns Minecraft; it cannot be completed in automated local tests.
 - Some servers hide their player list or restrict automation. Automation is best-effort and never guarantees a server will not kick you.
 
